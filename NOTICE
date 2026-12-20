@@ -1,0 +1,19 @@
+PC-2802 Lieb-Thirring Kinetic-Energy Bounds
+Copyright 2026 Contributors to this Physics Commons PC-2802 submission.
+
+This product includes software and certified proof data adapted from:
+  Jinbo Zhang, "Upper bounds for the three-dimensional Lieb-Thirring ratio
+  from Fourier projections", Physics Commons PC-579, Issue #804 (14 Dec 2026),
+  licensed under the Apache License, Version 2.0.
+  Specifically:
+    - data/words.json and data/angles.json (independently re-verified from scratch)
+    - proof/lens.py, proof/charge.py, proof/tilt.py, and the collinear reflection
+      core of proof/refl.py (extended with our 2D S^1-absorption proof and
+      universal d >= 3 equatorial-restriction theorem).
+
+All newly derived proofs, verifiers, and finite certificates (data/townes_2d.json,
+data/cubic_3d.json, data/cubic_nogap.json, data/groups_3d.json, data/nash.json,
+proof/townes.py, proof/cubic.py, proof/groups.py, proof/nash.py, proof/combine_all.py,
+verify.py, scripts/crosscheck.py, scripts/negative_tests.py) are original to this
+submission and licensed under the Apache License, Version 2.0 (mathematical paper
+paper/article.tex and paper/PROOF.md under CC BY 4.0).

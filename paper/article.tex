@@ -1,0 +1,695 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amsthm,amssymb,mathtools,booktabs}
+\usepackage{enumitem,hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\Gop}{\mathcal{G}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\cl}{\mathrm{cl}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\dd}{\,d}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\im}{Im}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\erfc}{erfc}
+\newcommand{\rt}{\re\Tr}
+\newcommand{\rtr}{\re\tr}
+
+% Certified constants (filled and cross-checked against verify.py)
+\newcommand{\RXval}{1.13510772}
+\newcommand{\RtwoOp}{1.137973}
+\newcommand{\RthreeVal}{1.123871}
+\newcommand{\rNval}{1.00001086}
+
+\title{\textbf{Universal Higher-Dimensional Lieb--Thirring Bounds, Sharp-Endpoint 2D Results, and an Improved 3D Constant for Fermionic Kinetic Energy}}
+\author{Physics Commons Submission for \texttt{PC-2802}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish new rigorous, computer-verified upper bounds on the sharp Lieb--Thirring kinetic-energy ratio $R_{1,d} = (K_d^{\cl}/K_d)^{d/2} = L_{1,d}/L_{1,d}^{\cl}$ across every spatial dimension $d \ge 2$ (Physics Commons problem \texttt{PC-2802}), together with exact confirmations of the conjectured two-dimensional inequality at both ends of the density-gradient spectrum. Specifically:
+\begin{enumerate}[label=(\roman*)]
+\item In dimension $d = 2$, an exact alternating-harmonic-tail spectral bound on $S^1$, $\Gop_2 + (1-\log 2)I \ge \Pi_1$, absorbed directly into the one-dimensional Read--Schulz weight yields the global operator-valued bound $R_{1,2}^{\op} \le \RtwoOp$, improving both Read--Schulz ($2/\sqrt{3} \approx 1.154701$) and Uyar ($1.14291$). Moreover, we prove the \emph{exact} conjectured inequality $T \ge K_2^{(1)}\int_{\R^2}\rho^2\dd x$ for arbitrary fermion number $N \ge 1$ both on the low-gradient regime $0 \le u := W/T \le 3/50$ and at the maximal-gradient endpoint $u = 1$ (indeed, $T = W \implies T \ge K_d^{(1)}\int_{\R^d}\rho^{1+2/d}\dd x$ for every $d \ge 1$ and $N \ge 1$).
+\item In dimension $d = 3$, freshly certified noncommutative cubic sum-of-squares Gram matrices ($\alpha = d_0 = 9/20$, $c_2 = 3509/1000$), scale-distribution step functions ($k = 8$, $J = 49473/50000$), and a $108$-atom Matrix Nash minorant ($\kappa = 843229/250000$) strictly improve the global bound to $R_{1,3} \le \RthreeVal$, sharpening Zhang's $1.123895$ (\texttt{PC-579}, \#804).
+\item In all higher dimensions $d \ge 4$, where no bound below Read--Schulz's $2/\sqrt{3}$ was previously known, an elementary equatorial-restriction positivity lemma proves $\Gop_d \ge (\log 2)\Pi_1$ on $S^{d-1}$ for all $d \ge 3$. Combined with a Grassmannian $2$-plane Plancherel identity and inductive gradient-retaining slicing, this establishes the universal decreasing estimate $\mathcal{R}_d \le r_N R_X (1 - u/(9(d-2)))^{(d-2)/2}$, giving $R_{1,d} \le r_N R_X < 1.135121$ uniformly for all $d \ge 3$. Combining this with general-$d$ weighted slicing, $-\frac{1}{9}W_d$ retention, and closed-form Log-Normal low-momentum ensembles yields explicit certified bounds for all $4 \le d \le 20$ (starting with $R_{1,4} \le 1.12601$) and the universal all-dimension strict improvement $R_{1,d} \le r_N R_X \exp(-1/(72 d)) \le r_N R_X(1 - 1/(73 d))$ for every $d \ge 3$.
+\end{enumerate}
+All finite algebraic identities, positive-definiteness checks, and interval bounds are verified in exact integer/rational and Arb ball arithmetic via \texttt{python-flint} without any optimizer in the verifier. The full sharp conjectures $K_2 = K_2^{(1)}$ (at intermediate $u \in (3/50, 1)$) and $K_3 = K_3^{\cl}$ remain open.
+\end{abstract}
+
+\section{Problem statement and main theorems}\label{sec:intro}
+
+For spatial dimension $d \ge 1$, let $u_1,\dots,u_N \in H^1(\R^d;\C)$ be an $L^2(\R^d)$-orthonormal family of $N \ge 1$ fermionic orbitals with one-body density $\rho(x) := \sum_{n=1}^N |u_n(x)|^2$. Define
+\[
+  T := \sum_{n=1}^N \int_{\R^d} |\nabla u_n(x)|^2 \dd x,
+  \qquad
+  W := \int_{\R^d} |\nabla \sqrt{\rho(x)}|^2 \dd x,
+  \qquad
+  I_d := \int_{\R^d} \rho(x)^{1+2/d} \dd x,
+\]
+and the dimensionless gradient fraction $u := W/T \in [0,1]$ (the Hoffmann-Ostenhof inequality $W \le T$ follows pointwise from $|\nabla\sqrt{\rho}|^2 \le \sum_n |\nabla u_n|^2$). The fermionic kinetic-energy inequality of Lieb and Thirring \cite{LT75,LT76} asks for the largest constant $K_d > 0$, independent of $N$, such that
+\begin{equation}\label{eq:LTkin}
+  T \;\ge\; K_d \int_{\R^d} \rho(x)^{1+2/d} \dd x.
+\end{equation}
+By Legendre duality, \eqref{eq:LTkin} is equivalent to the spectral Lieb--Thirring inequality for $-\Delta + V$ on $L^2(\R^d)$ at exponent $\gamma = 1$,
+\begin{equation}\label{eq:LTspec}
+  \Tr(-\Delta + V)_- \;=\; \sum_{E_j < 0} |E_j| \;\le\; L_{1,d} \int_{\R^d} V_-(x)^{1+d/2} \dd x,
+\end{equation}
+where the semiclassical constants are
+\[
+  L_{1,d}^{\cl} := \frac{(4\pi)^{-d/2}}{\Gamma(2 + d/2)},
+  \qquad
+  K_d^{\cl} := \frac{d}{d+2}\left(\frac{2}{(d+2)L_{1,d}^{\cl}}\right)^{2/d}
+  = \frac{4\pi d}{d+2}\Gamma(1+d/2)^{2/d},
+\]
+and the dimensionless Lieb--Thirring ratio is
+\[
+  R_{1,d} := \frac{L_{1,d}}{L_{1,d}^{\cl}} = \left(\frac{K_d^{\cl}}{K_d}\right)^{d/2}
+  = \sup_{N \ge 1}\sup_{\{u_n\}_{n=1}^N} \mathcal{R}_d(\{u_n\}),
+  \qquad
+  \mathcal{R}_d(\{u_n\}) := \left(\frac{K_d^{\cl} I_d}{T}\right)^{d/2}.
+\]
+Let $K_d^{(1)} := \inf_{0 \neq \psi \in H^1(\R^d)} \frac{\|\nabla\psi\|_2^2 \|\psi\|_2^{4/d}}{\|\psi\|_{2+4/d}^{2+4/d}}$ denote the sharp one-particle Gagliardo--Nirenberg constant, with $R_{1,d}^{(1)} := (K_d^{\cl}/K_d^{(1)})^{d/2}$. The classical Lieb--Thirring conjecture \cite{LT76,Frank20} asserts $K_d = \min(K_d^{(1)}, K_d^{\cl})$, i.e.\ $K_1 = K_1^{(1)} = \pi^2/4$, $K_2 = K_2^{(1)} = \|Q_{\mathrm{Townes}}\|_2^2/2 \approx 5.850448$ ($R_{1,2}^{(1)} \approx 1.073966$), and $K_d = K_d^{\cl}$ ($R_{1,d} = 1$) for all $d \ge 3$.
+
+In September 2026, building on the reflection framework of Seiringer and Solovej \cite{SS23}, Read and Schulz \cite{RS26} settled $d=1$ ($K_1 = \pi^2/4$, $R_{1,1} = 2/\sqrt{3}$) and, by operator-valued lifting, proved $R_{1,d} \le 2/\sqrt{3} \approx 1.1547005$ for all $d \ge 2$. In December 2026, Uyar \cite{Uyar26,UyarReport} introduced directional Fourier-exchange and weighted-slicing methods in $d=3$, establishing $R_{1,3} < 1.1299712$ together with an intermediate operator-valued $2$D bound $R_{1,2}^{\op} \le 1.14291$. Immediately thereafter, Zhang \cite{Zhang26} (\texttt{PC-579}, \#804) introduced four-site reflection Gram inequalities, lens-based asymmetric angular majorants, a $1$D matrix Nash minorant, a three-piece rectangle tilt, and a noncommutative cubic trace certificate to achieve $R_{1,3} \le 1.123895$.
+
+For $d = 2$, no bound below $1.14291$ was known, nor was the exact conjectured constant $K_2^{(1)}$ proved on any positive-measure $u$-regime for arbitrary $N \ge 1$. For every $d \ge 4$, no bound below Read--Schulz's $2/\sqrt{3} \approx 1.1547005$ was known. We address all dimensions $d \ge 2$ simultaneously.
+
+\begin{theorem}[Dimension $d = 2$: global operator-valued bound and exact conjecture regimes]\label{thm:2d}
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(Global operator-valued bound.)} For every separable Hilbert space $\mathcal{H}$, every $N \ge 1$, and every $L^2(\R^2;\mathcal{H})$-orthonormal family $u_1,\dots,u_N \in H^1(\R^2;\mathcal{H})$ with operator density $\gamma(x) = \sum_{n=1}^N |u_n(x)\rangle\langle u_n(x)|$,
+\[
+  \sum_{n=1}^N \int_{\R^2} \|\nabla u_n(x)\|_{\mathcal{H}}^2 \dd x
+  \;\ge\; \frac{2\pi}{\RtwoOp} \int_{\R^2} \Tr_{\mathcal{H}}(\gamma(x)^2) \dd x,
+  \qquad\text{hence}\quad R_{1,2} \le R_{1,2}^{\op} \le \frac{1137973}{1000000} = \RtwoOp.
+\]
+\item \emph{(Exact 2D conjecture on a low-gradient regime.)} For every $N \ge 1$ and every $L^2(\R^2)$-orthonormal family $u_1,\dots,u_N \in H^1(\R^2;\C)$ satisfying $u = W/T \le 3/50 = 0.06$,
+\[
+  T \;\ge\; K_2^{(1)} \int_{\R^2} \rho(x)^2 \dd x.
+\]
+\item \emph{(Exact one-particle constant at the maximal-gradient endpoint in all $d \ge 1$.)} For every spatial dimension $d \ge 1$, every $N \ge 1$, and every $L^2(\R^d)$-orthonormal family $u_1,\dots,u_N \in H^1(\R^d;\C)$ with $u = W/T = 1$ (equivalently $T = W$),
+\[
+  T \;=\; W \;\ge\; K_d^{(1)} \int_{\R^d} \rho(x)^{1+2/d} \dd x.
+\]
+In particular, the exact $2$D Lieb--Thirring conjecture holds for all $N \ge 1$ whenever $u \in [0, 3/50] \cup \{1\}$, and in $d = 3$ the conjectured inequality $T \ge K_3^{\cl} \int \rho^{5/3}$ holds with strict margin at $u = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Dimension $d = 3$: improved global bound]\label{thm:3d}
+For every $N \ge 1$ and every $L^2(\R^3)$-orthonormal family $u_1,\dots,u_N \in H^1(\R^3;\C)$,
+\[
+  \mathcal{R}_3(\{u_n\}) \;\le\; \frac{1123871}{1000000} = \RthreeVal,
+  \qquad\text{equivalently}\quad
+  R_{1,3} \;\le\; \RthreeVal,
+\]
+strictly improving \cite{Zhang26} ($1.123895$).
+\end{theorem}
+
+\begin{theorem}[All higher dimensions $d \ge 4$: first sub-$2/\sqrt{3}$ bounds and universal all-$d$ closure]\label{thm:higherd}
+Let $R_X = 28377693/25000000 = \RXval$ and let $r_N$ be the certified one-dimensional Matrix Nash factor of Section~\ref{sec:nash} ($r_N < \rNval < 1.000011$, so $r_N R_X < 1.135121$).
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(Universal gradient-decreasing bound.)} For every $d \ge 3$, every $N \ge 1$, and every orthonormal family in $H^1(\R^d;\C)$,
+\begin{equation}\label{eq:univBound1}
+  \mathcal{R}_d(\{u_n\}) \;\le\; r_N R_X \left(1 - \frac{u}{9(d-2)}\right)^{\frac{d-2}{2}} \;\le\; r_N R_X e^{-u/18}.
+\end{equation}
+In particular, $R_{1,d} \le r_N R_X < 1.135121 < 2/\sqrt{3}$ uniformly for every $d \ge 3$.
+\item \emph{(Explicit certified bounds for $4 \le d \le 20$.)} For every integer $4 \le d \le 20$, $R_{1,d}$ satisfies the certified rational upper bound listed in Table~\ref{tab:summary}, starting with $R_{1,4} \le 1.12601$, $R_{1,5} \le 1.12709$, $R_{1,6} \le 1.12798$, $R_{1,10} \le 1.13038$, and $R_{1,20} \le 1.13283$.
+\item \emph{(Universal strict improvement for every $d \ge 3$.)} For every integer $d \ge 3$,
+\[
+  R_{1,d} \;\le\; r_N R_X \exp\!\left(-\frac{1}{72 d}\right) \;\le\; r_N R_X \left(1 - \frac{1}{73 d}\right) \;<\; r_N R_X.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[h]
+\centering
+\caption{Certified upper bounds on $R_{1,d} = L_{1,d}/L_{1,d}^{\cl}$ across every dimension $d \ge 2$, compared against previous best rigorous bounds ($2/\sqrt{3} \approx 1.154701$ \cite{RS26}; $1.14291$ in $d=2$ \cite{UyarReport}; $1.123895$ in $d=3$ \cite{Zhang26}).}\label{tab:summary}
+\small
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+Dim $d$ & Previous best $R_{1,d}$ & Our certified bound & Optimal pivot $u_*$ & Improvement \\
+\midrule
+$2$ (op.-val.) & $1.14291$ \cite{UyarReport} & $\mathbf{\RtwoOp}$ & all $u \in [0,1]$ & $-0.00494$ \\
+$2$ (exact) & $u$ open & $K_2^{(1)}$ exact on $[0, 0.06] \cup \{1\}$ & --- & exact \\
+$3$ & $1.123895$ \cite{Zhang26} & $\mathbf{\RthreeVal}$ & $0.1774968$ & $-0.000024$ \\
+$4$ & $1.154701$ \cite{RS26} & $\mathbf{1.12601}$ & $0.144519$ & $-0.02869$ \\
+$5$ & $1.154701$ \cite{RS26} & $\mathbf{1.12709}$ & $0.127629$ & $-0.02761$ \\
+$6$ & $1.154701$ \cite{RS26} & $\mathbf{1.12798}$ & $0.113438$ & $-0.02672$ \\
+$7$ & $1.154701$ \cite{RS26} & $\mathbf{1.12872}$ & $0.101775$ & $-0.02598$ \\
+$8$ & $1.154701$ \cite{RS26} & $\mathbf{1.12935}$ & $0.091750$ & $-0.02535$ \\
+$9$ & $1.154701$ \cite{RS26} & $\mathbf{1.12990}$ & $0.082983$ & $-0.02480$ \\
+$10$ & $1.154701$ \cite{RS26} & $\mathbf{1.13038}$ & $0.075326$ & $-0.02432$ \\
+$11$ & $1.154701$ \cite{RS26} & $\mathbf{1.13079}$ & $0.068827$ & $-0.02391$ \\
+$12$ & $1.154701$ \cite{RS26} & $\mathbf{1.13114}$ & $0.063227$ & $-0.02356$ \\
+$13$ & $1.154701$ \cite{RS26} & $\mathbf{1.13145}$ & $0.058305$ & $-0.02325$ \\
+$14$ & $1.154701$ \cite{RS26} & $\mathbf{1.13173}$ & $0.053969$ & $-0.02297$ \\
+$15$ & $1.154701$ \cite{RS26} & $\mathbf{1.13197}$ & $0.050138$ & $-0.02273$ \\
+$16$ & $1.154701$ \cite{RS26} & $\mathbf{1.13218}$ & $0.046743$ & $-0.02252$ \\
+$17$ & $1.154701$ \cite{RS26} & $\mathbf{1.13237}$ & $0.043723$ & $-0.02233$ \\
+$18$ & $1.154701$ \cite{RS26} & $\mathbf{1.13254}$ & $0.041027$ & $-0.02216$ \\
+$19$ & $1.154701$ \cite{RS26} & $\mathbf{1.13269}$ & $0.038613$ & $-0.02201$ \\
+$20$ & $1.154701$ \cite{RS26} & $\mathbf{1.13283}$ & $0.036478$ & $-0.02187$ \\
+all $d \ge 21$ & $1.154701$ \cite{RS26} & $\mathbf{r_N R_X e^{-1/(72d)} < 1.135121}$ & $1/(4d)$ & $\ge -0.01958$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Universal directional exchange for all $d \ge 2$}\label{sec:exchange}
+
+Throughout Sections~\ref{sec:exchange}--\ref{sec:lowmom}, we work first with finite orthonormal families $u_1,\dots,u_N \in C_c^\infty(\R^d;\C)$ (or $C_c^\infty(\R^d;\mathcal{H})$ with a finite-dimensional auxiliary Hilbert space $\mathcal{H}$ in Theorem~\ref{thm:2d}(a)); passage to general $H^1(\R^d)$ and the spectral statement \eqref{eq:LTspec} is justified in Section~\ref{sec:closure}. We use the Fourier convention $\widehat{f}(k) = \int_{\R^d} e^{-ik\cdot x} f(x)\dd x$.
+
+Let $Q(x)$ be the $N\times N$ Hermitian Gram matrix $Q(x)_{ij} = \langle u_i(x), u_j(x)\rangle_{\mathcal{H}}$ (so $Q = U U^*$ with $U = (\bar u_i)_i$ in the scalar case $\mathcal{H} = \C$), satisfying $\int_{\R^d} Q(x)\dd x = I_N$. Set $F(k) := \widehat{Q}(k)$. For each unit direction $e \in S^{d-1}$ with normalized surface probability measure $\dd\sigma_{d-1}(e) = \dd S(e)/|S^{d-1}|$, let $Q_e(z) = \int_{e^\perp} Q(y + ze)\dd y$, $F_t = F(te)$ with ordered singular values $r_1(t) \ge \dots \ge r_N(t) \in [0,1]$, and define the directional kinetic energy $T_e = \sum_{n=1}^N \int_{\R^d} \|\partial_e u_n\|_{\mathcal{H}}^2\dd x$,
+\[
+  B_e := \int_0^\infty t \sum_{i=1}^N r_i(t)^2 \dd t,
+  \qquad
+  H_e := \int_{s,t>0} \rtr(F_{s+t}^* F_s F_t)\dd s\dd t.
+\]
+Writing a bar for the spherical average $\int_{S^{d-1}}(\cdot)\dd\sigma_{d-1}(e)$, we have $\overline{T} = T/d$ and
+\begin{equation}\label{eq:Dd}
+  \D_d := \overline{B} = \frac{1}{|S^{d-1}|} \int_{\R^d} \frac{\|F(k)\|_{\HS}^2}{|k|^{d-2}} \dd k.
+\end{equation}
+Notably, in dimension $d = 2$, $|S^1| = 2\pi$ and $|k|^{d-2} = 1$, so Plancherel's theorem on $\R^2$ gives
+\begin{equation}\label{eq:D2}
+  \D_2 = \frac{1}{2\pi}\int_{\R^2} \|\widehat{Q}(k)\|_{\HS}^2 \dd k
+  = 2\pi \int_{\R^2} \tr(Q(x)^2)\dd x
+  = 2\pi \int_{\R^2} \Tr_{\mathcal{H}}(\gamma(x)^2)\dd x.
+\end{equation}
+
+On each line $e$, the three one-dimensional tests of \cite{RS26,UyarReport,Zhang26} hold unchanged in any dimension $d \ge 2$ and for any separable fiber $\mathcal{H}$:
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Read--Schulz cubic test:} $T_e \ge \frac{\pi^2}{4}\int_{\R}\tr Q_e(z)^3\dd z = \frac{3}{8} H_e = \frac{3}{4}\mathcal{I}(K(0,0,0))$, where $\mathcal{I}(f) = \int_0^{1/2}\int_0^\infty \overline{f}\,z\dd z\dd x$ and $K(0,0,0) = \rtr(F_{xz} F_{(1-x)z} F_z^*)$ \cite[Proposition 4]{RS26}.
+\item \emph{Odd-polynomial field test:} for any odd polynomial $h$, $M_h(z) = \frac{1}{2i}\int_0^\infty (e^{itz}h[F_t] - e^{-itz}h[F_t]^*)\dd t$ satisfies $T_e \ge \int_0^\infty t\sum_i r_i(t) h(r_i(t))\dd t - \mathcal{C}_e(h)$, where $\mathcal{C}_e(h) = \int \tr(M_h^2 Q_e)$ is given by \cite[Eq.~(3)]{Zhang26}.
+\item \emph{Direction-projected test:} setting $Z_e(x) = M_{\mathrm{id}}(e\cdot x) U(x)$ (equivalently $Z_e(x) = \sum_{n} (M_{\mathrm{id}}(e\cdot x))_{\cdot n} u_n(x)$ in $\mathcal{H}^N$) and letting $\Pi_1$ project onto the span of the coordinate functions $e \mapsto e_1,\dots,e_d$ in $L^2(S^{d-1},\dd\sigma_{d-1})$, we have $\overline{T} \ge \tau \D_d - \tau^2 \|\Pi_1 Z\|^2$ for every $\tau \in \R$. Moreover, by \cite[Eq.~(3)]{Zhang26} at $h = \mathrm{id}$,
+\begin{equation}\label{eq:Znorm}
+  2\|Z\|^2 = 2\,\overline{\mathcal{C}(\mathrm{id})} = \overline{H} = 2\,\mathcal{I}(K(0,0,0)) \ge 0.
+\end{equation}
+\end{enumerate}
+
+\subsection{Angular kernel positivity for $d \ge 3$ and $S^1$ spectral bound for $d = 2$}
+
+For any $d \ge 2$, let $c_d := |S^{d-2}|/|S^{d-1}| = \big(\int_0^\pi (\sin\phi)^{d-2}\dd\phi\big)^{-1}$ (with $|S^0| = 2$, so $c_2 = 1/\pi$ and $c_3 = 1/2$). For $\phi \in (0,\pi)$, set $\phi_* := \phi$ if $\phi < \pi/2$ and $\phi_* := \phi - \pi$ if $\phi > \pi/2$, and define the integral operator $\Gop_d$ on $L^2(S^{d-1},\dd\sigma_{d-1})$ with rotation-invariant odd kernel
+\begin{equation}\label{eq:gd}
+  g_d(\phi) := \frac{1}{\pi c_d}\,\frac{\phi_*}{(\sin\phi)^{d-1}}.
+\end{equation}
+Its uniform $L^1$ norm is independent of $d$:
+\[
+  \int_{S^{d-1}} |g_d(\angle(e,e'))|\dd\sigma_{d-1}(e')
+  = c_d \int_0^\pi \frac{1}{\pi c_d}\frac{|\phi_*|}{(\sin\phi)^{d-1}} (\sin\phi)^{d-2}\dd\phi
+  = \frac{2}{\pi}\int_0^{\pi/2} \frac{\phi}{\sin\phi}\dd\phi < \infty,
+\]
+so $\Gop_d$ is a bounded self-adjoint operator on $L^2(S^{d-1},\dd\sigma_{d-1})$ for every $d \ge 2$. By the Funk--Hecke theorem, $\Gop_d$ acts on degree-$m$ spherical harmonics $\mathcal{H}_m(S^{d-1})$ by the scalar multiplier $\lambda_m^{(d)}$, where $\lambda_m^{(d)} = 0$ for all even $m$ (by oddness of $\phi_*$ about $\pi/2$), and for every odd $m \ge 1$,
+\begin{equation}\label{eq:eigmd}
+  \lambda_m^{(d)} = \frac{2}{\pi}\int_0^{\pi/2} \frac{\phi}{\sin\phi}\,P_m^{(d)}(\cos\phi)\dd\phi,
+\end{equation}
+where $P_m^{(d)}(t)$ is the normalized zonal spherical harmonic on $S^{d-1}$ with $P_m^{(d)}(1) = 1$ (so $P_m^{(2)}(\cos\phi) = \cos(m\phi)$, $P_m^{(3)} = P_m$ is the Legendre polynomial, and $P_1^{(d)}(t) = t$ for all $d \ge 2$). In particular, integration by parts gives $\lambda_1^{(d)} = \frac{2}{\pi}\int_0^{\pi/2} \frac{\phi\cos\phi}{\sin\phi}\dd\phi = -\frac{2}{\pi}\int_0^{\pi/2}\log\sin\phi\dd\phi = \log 2$ for every $d \ge 2$.
+
+\begin{lemma}[Equatorial Restriction Positivity for all $d \ge 3$]\label{lem:equator}
+For every $d \ge 3$ and every odd integer $m \ge 1$, $\lambda_m^{(d)} \ge 0$, with $\lambda_1^{(d)} = \log 2$. Consequently,
+\begin{equation}\label{eq:Gpos}
+  \Gop_d \;\ge\; (\log 2)\,\Pi_1 \qquad \text{on } L^2(S^{d-1}, \dd\sigma_{d-1}) \quad \forall\, d \ge 3.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $d = 3$, $\lambda_m^{(3)} \ge 0$ for all odd $m \ge 1$ is proved in \cite[Section 2.3]{UyarReport} and \cite[Section 4.1]{Zhang26}. Fix $d \ge 4$ and an odd integer $m \ge 1$. Let $\{Y_{m,\alpha}\}_{\alpha=1}^{N(d,m)}$ be an orthonormal basis of $\mathcal{H}_m(S^{d-1})$ in $L^2(S^{d-1},\dd\sigma_{d-1})$. By the addition theorem for spherical harmonics,
+\[
+  P_m^{(d)}(\langle e, e'\rangle) = \frac{1}{N(d,m)} \sum_{\alpha=1}^{N(d,m)} Y_{m,\alpha}(e)\overline{Y_{m,\alpha}(e')},
+  \qquad e, e' \in S^{d-1}.
+\]
+Restrict $e, e'$ to the equatorial $2$-sphere $S^2 = \{e \in S^{d-1} : e_4 = \dots = e_d = 0\} \subset S^{d-1}$. For any $f \in L^2(S^2,\dd\sigma_2)$,
+\[
+  \iint_{S^2 \times S^2} P_m^{(d)}(\langle e, e'\rangle)\, f(e)\overline{f(e')}\dd\sigma_2(e)\dd\sigma_2(e')
+  = \frac{1}{N(d,m)} \sum_{\alpha=1}^{N(d,m)} \left|\int_{S^2} Y_{m,\alpha}(e) f(e)\dd\sigma_2(e)\right|^2 \ge 0.
+\]
+Expand the odd degree-$m$ polynomial $P_m^{(d)}(t)$ in the Legendre basis: $P_m^{(d)}(t) = \sum_{k=1,\text{ odd}}^m c_{m,k}^{(d)} P_k^{(3)}(t)$. Choosing $f \in \mathcal{H}_k(S^2)$ with $\|f\|_{L^2(S^2)} = 1$ and applying Funk--Hecke on $S^2$, the double integral equals $\frac{1}{2}\int_{-1}^1 P_m^{(d)}(t) P_k^{(3)}(t)\dd t = c_{m,k}^{(d)}/(2k+1)$. Hence $c_{m,k}^{(d)} \ge 0$ for all odd $k \le m$ (recovering Gegenbauer's nonnegative connection coefficients). Integrating \eqref{eq:eigmd} term by term gives $\lambda_m^{(d)} = \sum_{k=1,\text{ odd}}^m c_{m,k}^{(d)} \lambda_k^{(3)} \ge 0$. Since $\lambda_1^{(d)} = \log 2$ and $\lambda_{2j}^{(d)} = 0$, \eqref{eq:Gpos} follows.
+\end{proof}
+
+\begin{lemma}[$S^1$ Alternating-Harmonic-Tail Bound for $d = 2$]\label{lem:S1}
+On $S^1$, the odd eigenvalues of $\Gop_2$ satisfy
+\[
+  \lambda_{2k+1}^{(2)} = \log 2 + \sum_{j=1}^k \frac{(-1)^j}{j}
+  = (-1)^k \sum_{j=k+1}^\infty \frac{(-1)^{j-k-1}}{j}
+  \qquad (k \ge 0),
+\]
+and $\min_{m \in \mathbb{Z}} \lambda_m^{(2)} = \lambda_3^{(2)} = \log 2 - 1$. Consequently,
+\begin{equation}\label{eq:G2bound}
+  \Gop_2 + (1 - \log 2)\,I \;\ge\; \Pi_1 \qquad \text{on } L^2(S^1, \dd\sigma_1).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Since $P_m^{(2)}(\cos\phi) = \cos(m\phi)$ and $\cos((2k+1)\phi) - \cos((2k-1)\phi) = -2\sin(2k\phi)\sin\phi$, \eqref{eq:eigmd} gives for every $k \ge 1$:
+\[
+  \lambda_{2k+1}^{(2)} - \lambda_{2k-1}^{(2)}
+  = -\frac{4}{\pi}\int_0^{\pi/2} \phi \sin(2k\phi)\dd\phi
+  = -\frac{4}{\pi}\left[-\frac{\phi\cos(2k\phi)}{2k}\right]_0^{\pi/2}
+  = \frac{(-1)^k}{k}.
+\]
+Summing from $\lambda_1^{(2)} = \log 2 = \sum_{j=1}^\infty (-1)^{j-1}/j$ yields the stated tail identity. By Leibniz's alternating series test, $\lambda_{2k+1}^{(2)} > 0$ for even $k$ and $\log 2 - 1 = \lambda_3^{(2)} \le \lambda_{2k+1}^{(2)} < 0$ for odd $k$, while $\lambda_{2j}^{(2)} = 0$. Adding $1 - \log 2$ makes the eigenvalue equal to $1$ at $m=1$, $1-\log 2 > 0$ at even $m$, and $\ge 0$ at all odd $m \ge 3$, proving \eqref{eq:G2bound}.
+\end{proof}
+
+\subsection{Dimension-independent acute-triangle reduction and proof of Theorem~\ref{thm:2d}(a)}
+
+\begin{proposition}[Dimension-independent acute-triangle reduction]\label{prop:acute}
+For every spatial dimension $d \ge 2$,
+\begin{equation}\label{eq:acute_d}
+  2\langle Z, \Gop_d Z\rangle
+  = \frac{1}{3} \iiint_{\mathrm{acute}} \rtr\big(F(k)^* F(l) F(k-l)\big)\,\dd\mu_d(k)\dd\omega\dd\sigma_{d-2}(e'),
+\end{equation}
+where $\dd\mu_d(k) = \frac{\dd k}{|S^{d-1}|\,|k|^{d-2}}$, $l = |k|(\xi\hat k + \eta e')$ with $e' \in S^{d-2} \subset k^\perp$ ($\dd\sigma_0 = \frac{1}{2}(\delta_{+1}+\delta_{-1})$ for $d=2$), and $\dd\omega = 2\frac{\dd\xi\dd\eta}{\eta} = \frac{\dd P\dd Q}{2H}$ is completely independent of $d$. Moreover, the certified piecewise-quadratic majorant $D_{\mathrm{ang}}(r)$ of \cite{Zhang26} (with $L_0 = 6931471805599/10^{13} < \log 2$) satisfies
+\begin{equation}\label{eq:Dang_alld}
+  2\langle Z, \Gop_d Z\rangle \;\le\; L_0\,\overline{\int_0^\infty t \sum_{i=1}^N D_{\mathrm{ang}}(r_i(t))\dd t}
+  \qquad \forall\, d \ge 2.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Expanding $M_{\mathrm{id}}(e\cdot x) M_{\mathrm{id}}(e'\cdot x)$ and using oddness of $g_d$ identifies all four sign regions, giving
+\[
+  \langle Z, \Gop_d Z\rangle
+  = \frac{1}{|S^{d-1}|^2} \iint_{\R^d \times \R^d} \frac{g_d(\angle(k,l))}{|k|^{d-1}|l|^{d-1}}
+    \rtr\big(F(k)^* F(l) F(k-l)\big)\dd k\dd l.
+\]
+Substitute \eqref{eq:gd} and average over the three cyclic permutations of $(-k, l, k-l)$. The denominator $(|k||l|\sin\angle(k,l))^{d-1} = (2\,\mathrm{Area}(\triangle))^{d-1}$ is cyclically invariant, while the sum of the three $\phi_*$'s equals $\pi$ on acute triangles and $0$ on obtuse triangles. Hence
+\[
+  2\langle Z, \Gop_d Z\rangle
+  = \frac{2}{3 c_d |S^{d-1}|^2} \iint_{\mathrm{acute}} \frac{\rtr(F(k)^* F(l) F(k-l))}{(2\,\mathrm{Area}(\triangle))^{d-1}}\dd k\dd l.
+\]
+For fixed $k \neq 0$, write $l = |k|(\xi\hat k + \eta e')$ with $\eta > 0$ and $e' \in S^{d-2} \subset k^\perp$. Then $\dd l = |k|^d |S^{d-2}| \eta^{d-2}\dd\xi\dd\eta\dd\sigma_{d-2}(e')$ and $(2\,\mathrm{Area})^{d-1} = |k|^{2d-2}\eta^{d-1}$. Substituting $c_d = |S^{d-2}|/|S^{d-1}|$, all factors $|S^{d-2}|$, $|S^{d-1}|$, and $\eta^{d-2}$ cancel identically:
+\[
+  \frac{2}{3 c_d |S^{d-1}|^2}\frac{\dd k\dd l}{(2\,\mathrm{Area})^{d-1}}
+  = \frac{1}{3}\,\frac{\dd k}{|S^{d-1}|\,|k|^{d-2}}\,\left(2\frac{\dd\xi\dd\eta}{\eta}\right)\dd\sigma_{d-2}(e').
+\]
+This proves \eqref{eq:acute_d}. Finally, when a layer product is reassigned from $k$ to a vector of relative length $a \in \{p, q, v\}$, changing variables in $\dd\mu_d(k) = \frac{\dd k}{|S^{d-1}||k|^{d-2}}$ multiplies the measure by $a^{-d}\cdot a^{d-2} = a^{-2}$ in \emph{every} dimension $d \ge 2$. Thus the exact same cell weights $(A,X,Y,D)$ and layer-assignment inequalities of \cite[Section 5]{Zhang26} prove \eqref{eq:Dang_alld} verbatim for every $d \ge 2$.
+\end{proof}
+
+\begin{corollary}[Universal directional exchange for all $d \ge 3$ and proof of Theorem~\ref{thm:2d}(a)]\label{cor:exch}
+\begin{enumerate}[label=(\alph*)]
+\item For every $d \ge 3$ and every finite orthonormal family in $C_c^\infty(\R^d;\mathcal{H})$,
+\begin{equation}\label{eq:univExch}
+  \frac{T}{d} \;\ge\; \frac{\D_d}{2 R_X}, \qquad R_X = \frac{28377693}{25000000} = \RXval.
+\end{equation}
+\item For $d = 2$, $R_{1,2}^{\op} \le \frac{1137973}{1000000} = \RtwoOp$, proving Theorem~\ref{thm:2d}(a).
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(a) For $d \ge 3$, Lemma~\ref{lem:equator} and \eqref{eq:Dang_alld} with $L_0 < \log 2$ give $2\|\Pi_1 Z\|^2 \le \overline{\int_0^\infty t\sum_i D_{\mathrm{ang}}(r_i(t))\dd t}$. Since the one-dimensional collinear reflection identities in \cite[Section 3]{Zhang26} hold on every line $e \in S^{d-1}$ for any fiber $\mathcal{H}$, the exact polynomial inequality $P(r) - \frac{1}{2} j_3 D_{\mathrm{ang}}(r) \ge \frac{r^2}{2 R_X}$ ($r \in [0,1]$), verified in \texttt{proof/refl.py}, yields \eqref{eq:univExch}.
+
+(b) For $d = 2$, let $(w_3, \theta_3, v_3, j_3, c_3)$ denote the certified rational weights of \texttt{words.json} (with $w_3 + \theta_3 + c_3 = 1$). By Lemma~\ref{lem:S1}, \eqref{eq:Znorm}, \eqref{eq:Dang_alld}, and $0 < 1 - \log 2 < 1 - L_0$,
+\[
+  2\|\Pi_1 Z\|^2 \;\le\; 2\langle Z, \Gop_2 Z\rangle + (1 - \log 2)\cdot 2\|Z\|^2
+  \;\le\; L_0\,\overline{\int_0^\infty t \sum_i D_{\mathrm{ang}}(r_i(t))\dd t} + 2(1 - L_0)\,\mathcal{I}(K(0,0,0)),
+\]
+where $\mathcal{I}(K(0,0,0)) = \|Z\|^2 \ge 0$. Combine the three line tests with weights $w_3$ (field test, unchanged), $c_2 := c_3 + \frac{4}{3}(1 - L_0) j_2$ (Read--Schulz test), and $\theta_2 := v_2^2/j_2 + 10^{-12}$ (direction-projected test with $\tau = v_2/\theta_2$ and $j_2 := j_3/L_0$, so $\theta_2 j_2 > v_2^2$). The coefficient of $\mathcal{I}(K(0,0,0))$ is $\frac{3}{4} c_2 - (1 - L_0) j_2 = \frac{3}{4} c_3$, matching \texttt{words.json} identically, while the angular charge coefficient is $-\frac{1}{2} j_2 L_0 = -\frac{1}{2} j_3$, also matching \texttt{words.json} identically! Subtracting $v_3 r^2$ and adding $v_2 r^2$ in the certified polynomial bound gives
+\[
+  (w_3 + c_2 + \theta_2)\,\frac{T}{2}
+  \;\ge\; \left(\frac{1}{2 R_X} - v_3 + v_2\right) \D_2.
+\]
+Choosing the rational coupling $v_2 = 24415625/10^8$, \texttt{proof/refl.py} checks in exact rational arithmetic that $(w_3 + c_2 + \theta_2)/(2(\frac{1}{2R_X} - v_3 + v_2)) \le 1137973/10^6 = \RtwoOp$. Substituting \eqref{eq:D2} completes the proof of Theorem~\ref{thm:2d}(a).
+\end{proof}
+
+\section{Grassmannian 2-plane lifting and inductive slicing for all $d \ge 3$}\label{sec:nash}
+
+\subsection{One-dimensional Matrix Nash inequality}
+For any positive semidefinite matrix function $B \in H^1(\R)\cap L^1(\R)$ and $b > 0$,
+\begin{equation}\label{eq:nash}
+  \int_{\R} \tr(B')^2 + b\tr\!\left(\int_{\R} B\right)^2 \;\ge\; \kappa\,b^{2/3} \int_{\R} \tr B^2,
+\end{equation}
+whenever $\xi^2 + 2\sin(L\xi)/\xi - \sum_j w_j \cos(t_j\xi) \ge \kappa$ for all $\xi \in \R$ with $0 < t_j \le L$, $w_j > 0$ \cite{UyarReport,Zhang26}. Set $r_N := \big(\frac{6}{5}(3\pi/2)^{2/3}/\kappa\big)^{3/2}$. By the change of variable $dy = (r+\delta)^{1/3}\dd z$ in \cite[Section 6.2]{Zhang26}, every smooth compactly supported column $v$ on $\R$ with $r = |v|^2$ and $\Gamma = \sum_i |v_i\rangle\langle v_i|$ satisfies
+\begin{equation}\label{eq:last1d}
+  \int_{\R} |v'|^2 + \frac{b}{2}\Tr(\Gamma^2)
+  \;\ge\; \frac{\kappa b^{2/3}}{2}\int_{\R} r^{5/3} + \frac{1}{9}\int_{\R} |(\sqrt{r})'|^2.
+\end{equation}
+In Legendre-dual form, for any bounded real $V$ on $\R$ and $b > 0$,
+\begin{equation}\label{eq:quad1d}
+  \int_{\R} V r - \T_1(v) - \frac{b}{2}\Tr(\Gamma^2) + \frac{1}{9} W_1(r)
+  \;\le\; \frac{r_N}{2b} L_{2,1}^{\cl} \int_{\R} V_+^{5/2},
+  \qquad L_{2,1}^{\cl} = \frac{8}{15\pi}.
+\end{equation}
+
+\subsection{Inductive gradient-retaining slicing in every dimension}
+
+Recall the one-dimensional cubic occupation inequality \cite[Eq.~(23)]{Zhang26}: for $U \in H_0^1(\R;\mathcal{H}^N)$ and bounded positive invertible $A(x)$ on $\mathcal{H}$ with bounded inverse, $D = \int U A U^*$ and $R(x) = U(x)^* U(x)$ satisfy
+\begin{equation}\label{eq:sign1d}
+  \int \tr(U' A^{-1} U'^*) + \frac{1}{3}\Tr(D^3)
+  \;\ge\; 2\int \Tr(A R^2)
+  \;\ge\; 2\int \Tr\big((A^{1/4} R A^{1/4})^2\big).
+\end{equation}
+
+\begin{lemma}[Inductive gradient-retaining quadratic and cubic inequalities]\label{lem:induct}
+For every integer $m \ge 1$, every finite family $v_1,\dots,v_N \in H_0^1(\R^m;\C)$ with $r = \sum_i |v_i|^2$, $\Gamma = \sum_i |v_i\rangle\langle v_i|$, and bounded real potential $V$ on $\R^m$:
+\begin{align}
+  \int_{\R^m} V r - \T_m(v) - \frac{b}{2}\Tr(\Gamma^2) + \frac{1}{9} W_{x_m}(r)
+  &\;\le\; \frac{r_N}{2b}\, L_{2,m}^{\cl} \int_{\R^m} V_+^{(m+4)/2} \qquad (b > 0,\ m \ge 1),\label{eq:quad_m}\\
+  \int_{\R^m} V r - \T_m(v) - \frac{1}{3}\Tr(\Gamma^3) + \frac{1}{9} W_{x_m}(r)
+  &\;\le\; \frac{2}{3} r_N\, L_{3/2,m}^{\cl} \int_{\R^m} V_+^{(m+3)/2} \qquad (m \ge 2),\label{eq:cube_m}
+\end{align}
+where $L_{\gamma,m}^{\cl} = (4\pi)^{-m/2}\Gamma(\gamma+1)/\Gamma(\gamma+1+m/2)$.
+\end{lemma}
+\begin{proof}
+We proceed by induction on $m \ge 1$. The base case \eqref{eq:quad_m} at $m = 1$ is \eqref{eq:quad1d}.
+
+\emph{Step 1: \eqref{eq:quad_m} in dimension $m$ implies \eqref{eq:cube_m} in dimension $m + 1$.}
+Write coordinates on $\R^{m+1}$ as $(x_1, x') \in \R \times \R^m$. Apply \eqref{eq:sign1d} along $x_1$ with $A = 1$ and fiber $L^2(\R^m)$, giving $\T_{x_1}(v) + \frac{1}{3}\Tr(\Gamma^3) \ge 2\int_{\R} \Tr(\Gamma_{x'}(x_1)^2)\dd x_1$. Combine this with \eqref{eq:quad_m} at $b = 4$ (so $b/2 = 2$) integrated over $x_1 \in \R$. The $2\Tr(\Gamma_{x'}^2)$ terms cancel identically, yielding \eqref{eq:cube_m} in dimension $m+1$ with constant
+\[
+  \frac{r_N}{8} L_{2,m}^{\cl}
+  = \frac{r_N}{8}(4\pi)^{-m/2}\frac{\Gamma(3)}{\Gamma(\frac{m+6}{2})}
+  = \frac{2}{3} r_N (4\pi)^{-(m+1)/2} \frac{\Gamma(5/2)}{\Gamma(\frac{(m+1)+5}{2})}
+  = \frac{2}{3} r_N L_{3/2,m+1}^{\cl},
+\]
+since $\frac{2}{3}(4\pi)^{-1/2}\Gamma(5/2) = \frac{2}{3}\cdot\frac{1}{2\sqrt{\pi}}\cdot\frac{3\sqrt{\pi}}{4} = \frac{1}{4} = \frac{\Gamma(3)}{8}$.
+
+\emph{Step 2: \eqref{eq:cube_m} in dimension $m \ge 2$ implies \eqref{eq:quad_m} in dimension $m$.}
+Diagonalize $\Gamma = \sum_i s_i |\phi_i\rangle\langle\phi_i|$ ($s_i > 0$). Apply \eqref{eq:cube_m} to $v_i(t) = (4s_i - t)_+^{1/4}\phi_i$ with potential $V - t$ and integrate over $t > 0$ against $\dd\nu(t) = \dd t/(2\pi\sqrt{t})$. With $u_i(t) = (4s_i - t)_+^{1/2}$, the elementary Beta integrals give $\int u_i\dd\nu = s_i$, $\int (t u_i + u_i^3/3)\dd\nu = 2s_i^2$, and
+\[
+  \int_0^\infty (V - t)_+^{(m+3)/2}\frac{\dd t}{2\pi\sqrt{t}}
+  = \frac{1}{2\pi} B\!\left(\frac{1}{2}, \frac{m+5}{2}\right) V_+^{(m+4)/2}
+  = \frac{\Gamma(\frac{m+5}{2})}{2\sqrt{\pi}\,\Gamma(\frac{m+6}{2})} V_+^{(m+4)/2}.
+\]
+Pointwise Cauchy--Schwarz on $|\partial_{x_m} r_t|^2/(4 r_t)$ gives $\int W_{x_m}(r_t)\dd\nu \ge W_{x_m}(\int r_t\dd\nu) = W_{x_m}(r)$. Multiplying by $\frac{2}{3} r_N L_{3/2,m}^{\cl}$ yields precisely $\frac{r_N}{8} L_{2,m}^{\cl}$, proving \eqref{eq:quad_m} at $b = 4$. Rescaling $v \mapsto \sqrt{b/4}\,v$ gives \eqref{eq:quad_m} for arbitrary $b > 0$.
+\end{proof}
+
+\subsection{Grassmannian 2-plane Plancherel identity and Proof of Theorem~\ref{thm:higherd}(a)}
+
+\begin{lemma}[Grassmannian $2$-plane Plancherel identity]\label{lem:grass}
+Let $d \ge 3$ and let $\mathrm{Gr}(2,d)$ carry the $O(d)$-invariant Haar probability measure. For each $2$-plane $P \in \mathrm{Gr}(2,d)$ and $y \in P$, set $M_P(y) := \int_{P^\perp} Q(y + z)\dd z$. Then
+\begin{equation}\label{eq:grassPlanch}
+  \E_{P \in \mathrm{Gr}(2,d)} \int_P \tr\big(M_P(y)^2\big)\dd y \;=\; \frac{\D_d}{2\pi}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For fixed $P$, the $2$D Fourier transform of $M_P$ on $P$ is the restriction $\widehat{M_P}(\xi) = \widehat{Q}(\xi)$ ($\xi \in P$). By $2$D Plancherel on $P$, $\int_P \tr(M_P(y)^2)\dd y = (2\pi)^{-2} \int_P \|\widehat{Q}(\xi)\|_{\HS}^2\dd\xi$. By $O(d)$-invariance and homogeneity of degree $2$, there exists a constant $C_d > 0$ such that $\E_P \int_P f(\xi)\dd\xi = C_d \int_{\R^d} f(k) |k|^{2-d}\dd k$ for all nonnegative measurable $f$. Testing with $f(k) = e^{-|k|^2}$ gives $\pi = C_d |S^{d-1}| \int_0^\infty r e^{-r^2}\dd r = \frac{1}{2} C_d |S^{d-1}|$, so $C_d = 2\pi/|S^{d-1}|$. Dividing by $(2\pi)^2$ and comparing with \eqref{eq:Dd} gives \eqref{eq:grassPlanch}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:higherd}(a)]
+Fix $d \ge 3$ and let $m := d - 2 \ge 1$. For each $2$-plane $P \in \mathrm{Gr}(2,d)$, unit vector $e_d \in S(P^\perp)$, and $y \in P$, apply \eqref{eq:quad_m} on the $m$-dimensional fiber $P^\perp$ with last axis $e_d$ and parameter $b > 0$, noting $\Tr(\Gamma_{P^\perp}(y)^2) = \tr(M_P(y)^2)$. Integrate over $y \in P$ and average over the Haar-invariant flag $(P, e_d)$. Since $\E_{P,e_d}\T_{P^\perp} = \frac{d-2}{d} T$ and $\E_{P,e_d} W_{e_d} = \frac{1}{d} W = \frac{u}{d} T$, Lemma~\ref{lem:grass} and \eqref{eq:univExch} yield, for every bounded real $V$ on $\R^d$,
+\[
+  \int_{\R^d} V\rho - \frac{r_N}{2b} L_{2,d-2}^{\cl} \int_{\R^d} V_+^{1+d/2}
+  \;\le\; \frac{1}{d}\!\left(d - 2 - \frac{u}{9} + \frac{b R_X}{2\pi}\right) T.
+\]
+Since $L_{2,d-2}^{\cl} / L_{1,d}^{\cl} = 4\pi \cdot \Gamma(3)/\Gamma(2) = 8\pi$, we have $\frac{r_N}{2b} L_{2,d-2}^{\cl} = \frac{4\pi r_N}{b} L_{1,d}^{\cl}$. Maximizing the left-hand side pointwise over $V \ge 0$ gives
+\[
+  \frac{K_d^{\cl} I_d}{T} \;\le\; \left(\frac{4\pi r_N}{b}\right)^{2/d} \frac{1}{d}\!\left(d - 2 - \frac{u}{9} + \frac{b R_X}{2\pi}\right).
+\]
+Choosing the optimal $b = \frac{4\pi}{(d-2)R_X}\big(d - 2 - \frac{u}{9}\big) > 0$ and raising to the power $d/2$ yields \eqref{eq:univBound1}.
+\end{proof}
+
+\subsection{Exact closed-form $q_0(d)$ and elementary Gamma log-convexity bound}
+
+Maximizing \eqref{eq:cube_m} over $V \ge 0$ yields for every $d \ge 2$:
+\begin{equation}\label{eq:dcube_kin}
+  \T_d(v) + \frac{1}{3}\Tr(\Gamma^3) \;\ge\; C_{\mathrm{cube},d} \int_{\R^d} r^{\frac{d+3}{d+1}} + \frac{1}{9} W_{x_d}(r),
+  \qquad
+  C_{\mathrm{cube},d} := \frac{d+1}{d+3}\left(\frac{2}{(d+3) L_{\mathrm{cube},d}}\right)^{\frac{2}{d+1}},
+\end{equation}
+where $L_{\mathrm{cube},d} := \frac{2}{3} r_N L_{3/2,d}^{\cl}$. Define the uniform-scale slicing ratio $q_0(d)$ by
+\[
+  q_0(d) := \frac{d}{3 K_d^{\cl}}\left(\frac{3 C_{\mathrm{cube},d}}{d+1}\right)^{\frac{d+1}{d}}.
+\]
+
+\begin{lemma}[Closed-form $q_0(d)$ and uniform all-$d$ upper bound]\label{lem:q0}
+For every integer $d \ge 2$,
+\begin{equation}\label{eq:q0_closed}
+  R_{\mathrm{slice}}(d) := q_0(d)^{-d/2}
+  = \frac{r_N\sqrt{\pi}}{2\sqrt{3}}\,\frac{(d+3)^{(d+3)/2}}{(d+2)^{(d+2)/2}}\,\frac{\Gamma(\frac{d+4}{2})}{\Gamma(\frac{d+5}{2})}
+  \;<\; r_N \sqrt{\frac{\pi e}{6}}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Substituting $C_{\mathrm{cube},d}$ and $K_d^{\cl}$ into $q_0(d)$ cancels all factors of $d$, $2^{2/d}$, and $(4\pi)^{-d/2}$, yielding the exact equality in \eqref{eq:q0_closed}. By log-convexity of $\Gamma$ at $x - 1/2, x, x + 1/2$, we have $\Gamma(x)^2 \le \Gamma(x-1/2)\Gamma(x+1/2) = \Gamma(x+1/2)^2/(x - 1/2)$, hence $\Gamma(x)/\Gamma(x+1/2) \le (x - 1/2)^{-1/2}$. Applying this at $x = (d+4)/2$ gives $\Gamma(\frac{d+4}{2})/\Gamma(\frac{d+5}{2}) \le \sqrt{2/(d+3)}$, so
+\[
+  R_{\mathrm{slice}}(d) \;\le\; r_N \sqrt{\frac{\pi}{6}}\left(1 + \frac{1}{d+2}\right)^{(d+2)/2} \;<\; r_N \sqrt{\frac{\pi e}{6}},
+\]
+using $(1 + 1/n)^n < e$ for all $n > 0$.
+\end{proof}
+
+\section{General-$d$ weighted slicing, cubic trace inequalities, and low-momentum ensembles}\label{sec:lowmom}
+
+\subsection{Weighted inductive slicing with $-\frac{1}{9} W_d$ retention for every $d \ge 2$}
+
+For a positive smooth weight $b$ on a bounded open box in $\R^m$ ($m \ge 1$) and exponents $\alpha_j := (3/4)^{j-1}$ ($1 \le j \le m$), define the weighted Dirichlet form
+\[
+  \T_b^{(m)}[w] := \sum_{j=1}^m \int b^{-\alpha_j}\left|\partial_j(b^{\alpha_j/2 - 1} w)\right|^2,
+  \qquad
+  W_{b,m}(r) := \int b^{-\alpha_m}\left|\partial_m\sqrt{b^{\alpha_m - 2} r}\right|^2.
+\]
+
+\begin{lemma}[Weighted slicing induction]\label{lem:wslicing}
+For every $m \ge 1$, every finite family $w_1,\dots,w_N \in H_0^1$ on a box in $\R^m$ with $r = \sum_i |w_i|^2$ and $\Gamma = \sum_i |w_i\rangle\langle w_i|$, and positive smooth weights $b, V$:
+\begin{align}
+  \int V r - \sum_i \T_b^{(m)}[w_i] - 2\Tr(\Gamma^2) + \frac{1}{9} W_{b,m}(r)
+  &\;\le\; \frac{r_N}{8} L_{2,m}^{\cl} \int b^m V_+^{(m+4)/2} \qquad (m \ge 1),\label{eq:wquad}\\
+  \int V r - \sum_i \T_b^{(m)}[w_i] - \frac{1}{3}\Tr(\Gamma^3) + \frac{1}{9} W_{b,m}(r)
+  &\;\le\; L_{\mathrm{cube},m} \int b^m V_+^{(m+3)/2} \qquad (m \ge 2).\label{eq:wcube}
+\end{align}
+\end{lemma}
+\begin{proof}
+At $m = 1$ ($\alpha_1 = 1$), apply \eqref{eq:quad1d} with $b_{\mathrm{N}} = 4$ in the coordinate $\dd y = b\,\dd x_1$ to $b^{-1/2} w_i$: this preserves $\Gamma$, turns $\int |(\cdot)'|^2\dd y$ into $\int b^{-1}|\partial_1(b^{-1/2} w_i)|^2\dd x_1$, retains $\frac{1}{9}\int b^{-1}|\partial_1\sqrt{b^{-1} r}|^2$, and multiplies $V_+^{5/2}$ by $b\dd x_1$, proving \eqref{eq:wquad} at $m=1$.
+
+To pass from \eqref{eq:wquad} in dimension $m-1$ to \eqref{eq:wcube} in dimension $m \ge 2$, apply \eqref{eq:sign1d} along $x_1$ to $b^{-1/2}\bar w_i$ with $A = b$. The boundary matrix is $D = \int (b^{-1/2}\bar w) b (b^{-1/2} w^T) = \overline{\Gamma}$, so the cubic penalty is $\frac{1}{3}\Tr(\Gamma^3)$ independently of $b$. The right side of \eqref{eq:sign1d} dominates $2\int \Tr(\Gamma_{\psi}(x_1)^2)\dd x_1$ for $\psi_i = b^{-1/4} w_i$. Apply \eqref{eq:wquad} in dimension $m-1$ to $\psi_i$ with weight $\tilde b := b^{3/4}$ and potential $\tilde V := b^{1/2} V$. Since $\tilde b^{-\tilde\alpha_j} = b^{-\alpha_j}$, $\tilde b^{\tilde\alpha_j/2 - 1}\psi_i = b^{\alpha_j/2 - 1} w_i$ for $j = 2,\dots,m$, and $\tilde V|\psi_i|^2 = V|w_i|^2$, the exponent of $b$ on the right-hand side satisfies the exact recurrence
+\[
+  \tilde b^{m-1} \tilde V_+^{(m+3)/2} = b^{\frac{3}{4}(m-1) + \frac{m+3}{4}} V_+^{(m+3)/2} = b^m V_+^{(m+3)/2},
+\]
+proving \eqref{eq:wcube} in dimension $m$. Finally, Aizenman--Lieb integration against $\dd\nu(t) = \dd t/(2\pi\sqrt{t})$ as in Lemma~\ref{lem:induct} (keeping $b$ independent of $t$) passes from \eqref{eq:wcube} to \eqref{eq:wquad} in dimension $m$ with the same $b^m$ weight.
+\end{proof}
+
+Now let $d \ge 2$ and let $a > 0$ be smooth on a box containing $\supp(\rho)$ in its interior. Applying \eqref{eq:sign1d} along $x_1$ to $a^{1/2}\bar v_i$ with $A = a$ produces $2\int \Tr(\Gamma_{a^{3/4} v}(x_1)^2)\dd x_1$ and boundary cost $\frac{1}{3}\Tr((a\Gamma a)^3)$. Applying \eqref{eq:wquad} in the remaining $m = d-1$ coordinates to $w_i = a^{3/4} v_i$ with weight $b = a^{3/4}$ gives, with $\xi_j := (3/4)^{j-1}$ ($1 \le j \le d$),
+\begin{align}
+  &\sum_{j=1}^d \sum_i \int \left|\partial_j v_i + \frac{\xi_j}{2}(\partial_j \log a) v_i\right|^2
+  - \frac{1}{9}\int a^{-\xi_d}\left|\partial_d \sqrt{a^{\xi_d} r}\right|^2
+  + \frac{1}{3}\Tr(a\Gamma a)^3 \nonumber\\
+  &\qquad\ge\; \int a^{3/2} V r - L_{\mathrm{cube},d} \int a^{\frac{3(d-1)}{4}} V_+^{\frac{d+3}{2}}.\label{eq:wsliced_d}
+\end{align}
+
+\subsection{Noncommutative cubic trace inequalities}
+
+Let $P$ be a finite-rank projection, $0 \le Q \le d_0 I$ positive trace class ($d_0 > 0$), and $W$ bounded positive, with $a = W^{1/2}$, $A = aPa$, $Y = aQa$, $S_W = \Tr(W^3 P)$, and $\Delta_W = S_W - \Tr(A^3)$.
+
+\begin{lemma}[Elementary pure-algebra and certified SOS cubic inequalities]\label{lem:cubic}
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(Elementary 3-line bound.)} For every $\alpha \in (0,1]$ and $d_0 > 0$,
+\begin{equation}\label{eq:cubic_elem}
+  \Tr(A + Y)^3 \;\le\; S_W - (1-\alpha)\Delta_W + 3\Tr(W^3 Q) + \left(\frac{9}{2\alpha} + d_0\right)\Tr(W Y^2).
+\end{equation}
+\item \emph{(Certified SOS refinements.)} The inequality
+\begin{equation}\label{eq:cubic_sos}
+  \Tr(A + Y)^3 \;\le\; S_W - (1-\alpha)\Delta_W + 3\Tr(W^3 Q) + c_2 \Tr(W Y^2)
+\end{equation}
+holds for $(\alpha, d_0, c_2) = (9/20, 9/20, 3509/1000)$ (\texttt{data/cubic\_3d.json}), and for $\alpha = 1$ with $c_2 = 3 + d_0 + 1/2000$ at each $d_0 \in \{2/5, 1/2, 3/5, 3/4, 9/10, 1\}$ (\texttt{data/cubic\_nogap.json}).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Write $W = A + B$ with $B = W^{1/2}(I-P)W^{1/2} \ge 0$. Then $\Delta_W = \Tr((A+B)^2 A - A^3) = 2\Tr(A^2 B) + \Tr(AB^2)$, $3\Tr(W^3 Q) = 3\Tr((A+B)^2 Y)$, and $Y \le d_0 W$. Subtracting $\Tr(A+Y)^3$ from the right side of \eqref{eq:cubic_elem} gives
+\[
+  \Tr\!\left(B^{1/2}\!\left(\sqrt{2\alpha}\,A + \frac{3}{\sqrt{2\alpha}}Y\right)^2\! B^{1/2}\right)
+  + \alpha\Tr(AB^2) + 3\Tr(B^2 Y)
+  + \left(\frac{9}{2\alpha} - 3\right)\Tr(A Y^2)
+  + \Tr\big(Y(d_0 W - Y)Y\big) \ge 0,
+\]
+since $\frac{9}{2\alpha} \ge 3$ for $\alpha \le 1$ and each term is the trace of a product of positive operators.
+
+(b) Writing $p = P$, $q = Q/d_0$, $w = W$, the difference between the right and left sides of \eqref{eq:cubic_sos} is represented as $D^{-1}\sum_{B \in \{p,1-p,q,1-q\}} \sum_{i,j} G^{(B)}_{ij} \rt(w M_i^{(B)*} B M_j^{(B)})$ on the facially-reduced basis of sizes $[7,8,13,11]$. Every monomial in the complement blocks $1-p, 1-q$ contains $p$ or $q$, ensuring trace-class validity in infinite dimension. Exact verification of strict positive definiteness via $(-G^{(B)})$ characteristic polynomials and zero residual across all $114$ cyclic word orbits is carried out in \texttt{proof/cubic.py}.
+\end{proof}
+
+\subsection{General-$d$ Gamma and Log-Normal low-momentum ensembles $Q_d$}
+
+Let $\omega_d := |B_1^d|/(2\pi)^d = (4\pi)^{-d/2}/\Gamma(1+d/2)$ be the unit-ball phase-space volume in $\R^d$. Fix $\delta > 0$, set $\rho_\delta := \rho + \delta$, $h := \rho/\rho_\delta$, and define the local Fermi radius $\sigma(x) := t_0 (\rho_\delta(x)/\omega_d)^{1/d}$. Given a smooth probability density $\nu(s)\dd s/s$ on $(0,\infty)$ with moments $m_k = \int_0^\infty s^k \nu(s)\dd s/s < \infty$, set $f_t(x)^2 := d_0 h(x)\nu(t/\sigma(x))$ ($f_t \ge 0$), determine $t_0 > 0$ from $B := d_0 t_0^d m_d$, and define the trace-class operator
+\[
+  Q_d := \int_0^\infty f_t \Pi_t f_t\,\frac{\dd t}{t},
+\]
+where $\Pi_t$ is the Fourier ball projection $\{|p| \le t\}$ on $\R^d$. Then $0 \le Q_d \le d_0 I$ and its diagonal density is $\int_0^\infty \omega_d t^d f_t^2\,\frac{\dd t}{t} = B\rho$.
+
+\begin{proposition}[Kinetic energy and two-state cost for Gamma and Log-Normal laws]\label{prop:Qd}
+Let $W = a^2$ with $a = c_a \rho_\delta^{1/(3d)}$, so $W = C \sigma^{2/3}$ for a constant $C > 0$, and $Y = a Q_d a$.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(Gamma law.)} If $s^{1/3} \sim \mathrm{Gamma}(a_0, 1)$ (integer shape $a_0 \ge 3$), then $m_d = (a_0+3d-1)!/(a_0-1)!$, $m_{d+2} = (a_0+3d+5)!/(a_0-1)!$, and $Q_d$ has kinetic energy at most $K_d^{\cl} D_0 \int \rho \rho_\delta^{2/d} + B J_0 W$ and two-state cost $\Tr(W Y^2) \le \theta_d\,d_0 B S_W$ with
+\[
+  D_0 = d_0 m_{d+2}\!\left(\frac{B}{d_0 m_d}\right)^{\frac{d+2}{d}}\!,
+  \quad
+  J_0 = 1 + \frac{a_0 + 3d}{9 d^2},
+  \quad
+  \theta_d = 2\sqrt{\frac{\ell(\ell+1)}{(\ell-1)(\ell-2)}}\sum_{j=0}^{a_0-1}\binom{a_0+3d+j-1}{j} 2^{-(a_0+3d+j)},
+\]
+where $\ell = 2a_0 + 3d$.
+\item \emph{(Log-Normal law.)} If $\log s \sim \mathcal{N}(0, v)$ ($v > 0$), then $Q_d$ belongs to the trace-class $H_0^1$-ensemble space and satisfies the same bounds with exact closed-form constants
+\begin{equation}\label{eq:lognorm_const}
+  D_0 = d_0\, e^{(d+2)v} \left(\frac{B}{d_0}\right)^{\frac{d+2}{d}},
+  \qquad
+  J_0 = 1 + \frac{1}{d^2 v},
+  \qquad
+  \theta_d(v) = e^{v/9} \erfc\!\left(\frac{d\sqrt{v}}{2}\right).
+\end{equation}
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Averaging $|p|^2$ over $|p| \le t$ gives $\frac{d}{d+2} t^2$, and $\omega_d \frac{d}{d+2} (\rho_\delta/\omega_d)^{(d+2)/d} = K_d^{\cl} \rho_\delta^{1+2/d}$, yielding the momentum term $K_d^{\cl} D_0 \int \rho\rho_\delta^{2/d}$ with $D_0 = d_0 t_0^{d+2} m_{d+2} = d_0 m_{d+2} (B/(d_0 m_d))^{(d+2)/d}$. For the amplitude gradient, writing $s = t/\sigma$,
+\[
+  \partial_j f_t = f_t \left(1 - h - \frac{h}{d}\,\frac{s\nu'(s)}{\nu(s)}\right)\partial_j\log\sqrt{\rho}.
+\]
+Under the tilted probability weight $s^d \nu(s)\dd s/s$:
+\begin{itemize}
+\item For $s^{1/3} \sim \mathrm{Gamma}(a_0,1)$, $-s\nu'(s)/\nu(s) = (s^{1/3} - a_0)/3$, where $s^{1/3} \sim \mathrm{Gamma}(a_0 + 3d, 1)$ has mean $a_0 + 3d$ and variance $a_0 + 3d$, giving mean $1$ and second moment $1 + h^2(a_0+3d)/(9d^2) \le J_0$.
+\item For $\log s = X \sim \mathcal{N}(0, v)$, $-s\nu'(s)/\nu(s) = X/v$, where under $e^{d X}$ tilting $X \sim \mathcal{N}(d v, v)$, so $X/(d v)$ has mean $1$ and variance $1/(d^2 v)$, giving second moment $1 + h^2/(d^2 v) \le 1 + 1/(d^2 v) = J_0$. Furthermore, $m_k = e^{k^2 v/2}$, so $m_{d+2}/m_d^{(d+2)/d} = e^{(d+2)v}$.
+\end{itemize}
+For $\Tr(W Y^2) = \Tr(W^2 Q_d W Q_d)$, the Fourier overlap of $\Pi_t$ and $\Pi_{t'}$ has volume at most $\omega_d \min(t,t')^d$; applying weighted AM--GM with scalar $\omega(t,t') > 0$ and Plancherel as in \cite[Section 8.3]{Zhang26} bounds $\Tr(W Y^2)$ by
+\[
+  \iint \frac{\dd t}{t}\frac{\dd t'}{t'} \omega_d \min(t,t')^d \int W^3 f_t^2 f_{t'}^2 \frac{\omega W + (\omega W)^{-1}}{2}\dd x.
+\]
+For Gamma, $\omega = a_0'/(C(t^{1/3} + t'^{1/3})^2)$ gives the exact sum and $\eta$ as in \cite{Zhang26}. For Log-Normal, write $X = \log(t/\sigma)$ and $Y_0 = \log(t'/\sigma)$ (i.i.d.\ $\mathcal{N}(0,v)$), and choose $\omega(t,t') = a_*/(C(t t')^{1/3})$ with $a_* = e^{d v/3}$, so $\omega W = a_* e^{-(X+Y_0)/3}$. Under the orthogonal change of variables $U = (X+Y_0)/2 \sim \mathcal{N}(0, v/2)$ and $Z_0 = (X-Y_0)/2 \sim \mathcal{N}(0, v/2)$ (independent!), $\min(X,Y_0) = U - |Z_0|$. Thus the ratio to $m_d = e^{d^2 v/2}$ factors exactly:
+\[
+  \frac{\E\big[e^{d(U - |Z_0|)}\cdot\frac{1}{2}(a_* e^{-2U/3} + a_*^{-1} e^{2U/3})\big]}{e^{d^2 v/2}}
+  = \frac{e^{d^2 v/4 + v/9}\cdot e^{d^2 v/4}\erfc(d\sqrt{v}/2)}{e^{d^2 v/2}}
+  = e^{v/9}\erfc\!\left(\frac{d\sqrt{v}}{2}\right).
+\]
+Since $\nu(s)$ decays faster than every power of $s$ and $s^{-1}$, all integrals are finite at fixed $\delta > 0$, and finite-sum approximation in $L^2(\dd p\,\dd t/t; H_0^1)$ justifies substituting $\Gamma = P + Q_d$ into \eqref{eq:wsliced_d}.
+\end{proof}
+
+Applying \eqref{eq:wsliced_d} to $\Gamma = P + Q_d$ with Lemma~\ref{lem:cubic} ($\alpha = 1$), choosing the optimal $a \propto \rho_\delta^{1/(3d)}$ and $V \propto \rho_\delta^{3/(2d)}$, and letting $\delta \downarrow 0$ (noting that on $x_d$, the pointwise gradient coefficient $\frac{8}{9}(1 + \frac{\xi_d}{3d} h)^2 - 1$ is increasing in $h \in [0,1]$, hence bounded above by $\frac{8}{9}(1 + \frac{\xi_d}{3d})^2 - 1$ uniformly for all $\delta > 0$) gives
+\begin{equation}\label{eq:plus_nogap}
+  \sum_{j=1}^d (T_j + C_j W_j) \;\ge\; (Y - D_0)\, K_d^{\cl} I_d,
+\end{equation}
+where $M := 1 + 3B + c_2 \theta_d d_0 B$, $Y := q_0(d)(1+B)^{(d+3)/d} M^{-1/d}$, and
+\begin{equation}\label{eq:Cj}
+  C_j = \left[\left(1 + \frac{\xi_j}{3d}\right)^2 - 1\right](1+B) + J_0 B \quad (1 \le j < d),
+  \qquad
+  C_d = \left[\frac{8}{9}\left(1 + \frac{\xi_d}{3d}\right)^2 - 1\right](1+B) + J_0 B.
+\end{equation}
+Averaging \eqref{eq:plus_nogap} over coordinate permutations and optimizing volume-preserving dilations $\ell_1,\dots,\ell_d > 0$ ($\prod \ell_j = 1$) yields, whenever $1 + C_j u > 0$ for all $j$ and $K := Y - D_0 > 0$,
+\begin{equation}\label{eq:R2_nogap}
+  \mathcal{R}_d(\{u_n\}) \;\le\; \frac{\prod_{j=1}^d (1 + C_j u)^{1/2}}{K^{d/2}}.
+\end{equation}
+Notably, $C_d$ is strictly \emph{negative} for small $B$ when $d \ge 4$ (e.g.\ $\frac{8}{9}(1 + \frac{9}{256})^2 - 1 \approx -0.0475$ at $d = 4$).
+
+\section{Proof of Theorem~\ref{thm:2d}(b)--(c): exact 2D conjecture on $[0,3/50]\cup\{1\}$}\label{sec:2dexact}
+
+\subsection{Low-gradient regime $0 \le u \le 3/50$}
+To certify $T \ge K_2^{(1)}\int_{\R^2}\rho^2$, it suffices to prove $\mathcal{R}_2 \le R_{1,2}^{(1)} = 2\pi / K_2^{(1)}$, which requires a rigorous \emph{lower} bound on $R_{1,2}^{(1)}$ (upper bound on $K_2^{(1)}$). Take the six-Gaussian radial trial function $u(x) = \sum_{k=1}^6 c_k e^{-a_k |x|^2}$ with rational coefficients $(c_k, a_k)$ stored in \texttt{data/townes\_2d.json}. Every Gaussian integral over $\R^2$ is an exact rational multiple of $\pi$, and $\pi$ cancels identically in $R_{1,2}^{(1)} = 2\pi/K_2^{(1)} \ge 2 \tilde I_4 / (\tilde I_G \tilde I_2)$. In pure rational arithmetic, \texttt{proof/townes.py} verifies
+\[
+  K_2^{(1)} \le 5.85044854, \qquad R_{1,2}^{(1)} \ge 1.07396642.
+\]
+In \eqref{eq:R2_nogap} at $d = 2$, choose the Gamma law of shape $a_0 = 56$, $d_0 = 2/5$, $B = 736/10000$, and the certified no-gap cubic constant $c_2 = 6801/2000$ from Lemma~\ref{lem:cubic}(b). Both $C_1, C_2 > 0$, so the right-hand side of \eqref{eq:R2_nogap} is strictly increasing in $u \in [0,1]$. At $u = 3/50 = 0.06$, \texttt{proof/combine\_all.py} certifies in Arb arithmetic that $\mathcal{R}_2 \le 1.07391 < 1.07396642 \le R_{1,2}^{(1)}$ (and $\mathcal{R}_2(0) \le 1.04501$), proving Theorem~\ref{thm:2d}(b).
+
+\subsection{Maximal-gradient endpoint $u = 1$ for every $d \ge 1$ and $N \ge 1$}
+
+\begin{proof}[Proof of Theorem~\ref{thm:2d}(c)]
+Fix $d \ge 1$, $N \ge 1$, and an $L^2(\R^d)$-orthonormal family $u_1,\dots,u_N \in H^1(\R^d;\C)$ satisfying $T = W$. Put $u(x) = (u_1(x),\dots,u_N(x))^T \in \C^N$ and $\phi(x) := |u(x)| = \sqrt{\rho(x)} \in H^1(\R^d)$. Pointwise almost everywhere on $\{\phi > 0\}$,
+\[
+  |\nabla u|^2 - |\nabla \phi|^2
+  = \sum_{j=1}^d \left(\left|\partial_j u - \frac{\langle u, \partial_j u\rangle}{\phi^2} u\right|^2 + \frac{(\im\langle u, \partial_j u\rangle)^2}{\phi^2}\right) \ge 0,
+\]
+and $\nabla u = 0$ a.e.\ on $\{\phi = 0\}$. Hence $T = W$ implies $\partial_j u = \frac{\partial_j \phi}{\phi} u$ a.e.\ on $\{\phi > 0\}$ for every $j = 1,\dots,d$.
+
+Define the measurable unit-vector map $\theta : \{\phi > 0\} \to S^{2N-1} \subset \C^N$ by $\theta(x) := u(x)/\phi(x)$. For any smooth $F \in C^\infty(S^{2N-1}; [0,1])$, we claim $g_F := F(\theta)\phi \mathbf{1}_{\{\phi > 0\}}$ belongs to $H^1(\R^d)$ with $\nabla g_F = F(\theta)\nabla\phi$ a.e. Indeed, fix $\chi \in C^\infty(\R;[0,1])$ with $\chi = 0$ on $(-\infty,1]$ and $\chi = 1$ on $[2,\infty)$, and for $\eta > 0$ define $G_\eta(z) := \chi(|z|/\eta) F(z/|z|) |z|$ (zero near $0$). Then $G_\eta \in C^\infty(\C^N)$ has uniformly bounded gradient independent of $\eta$, so $G_\eta(u) \in H^1(\R^d)$ by the classical chain rule. Because $\partial_j u$ is a real scalar multiple of $u$ a.e.\ on $\{\phi > 0\}$, the angular derivative of $F(u/|u|)$ vanishes a.e., leaving
+\[
+  \partial_j(G_\eta(u)) = \left[\chi'(\phi/\eta)\frac{\phi}{\eta} + \chi(\phi/\eta)\right] F(\theta)\partial_j\phi \qquad \text{a.e.}
+\]
+As $\eta \downarrow 0$, $\chi(\phi/\eta) \to \mathbf{1}_{\{\phi>0\}}$ and $|\chi'(\phi/\eta)\frac{\phi}{\eta}| \le C\mathbf{1}_{\{\eta < \phi < 2\eta\}} \to 0$ pointwise, dominated by $C|\nabla\phi| \in L^2(\R^d)$. Dominated convergence in $L^2$ yields $G_\eta(u) \to g_F$ in $H^1(\R^d)$ with $\nabla g_F = F(\theta)\nabla\phi$ a.e.
+
+Now define two finite Borel measures on the compact sphere $S^{2N-1}$:
+\[
+  \mu(E) := \int_{\{\phi > 0\},\,\theta(x) \in E} \rho(x)^{1+2/d}\dd x,
+  \qquad
+  \nu(E) := \int_{\{\phi > 0\},\,\theta(x) \in E} |\nabla\phi(x)|^2 \dd x.
+\]
+(Note $\rho \in L^{1+2/d}(\R^d)$ by Sobolev embedding $H^1(\R^d) \hookrightarrow L^{2+4/d}(\R^d)$ for every $d \ge 1$.) Fix $\varepsilon \in (0, 1/4)$. By translating/rotating a coordinate hyperplane grid in $\R^{2N}$ (at most countably many hyperplanes have positive $(\mu+\nu)$-measure), partition $S^{2N-1}$ up to a $(\mu+\nu)$-null set into finitely many disjoint Borel cells $E_1,\dots,E_M$ with $\diam(E_\alpha) < \varepsilon$ and $(\mu+\nu)(\partial E_\alpha) = 0$. For each $\alpha$, pick a center $\theta_\alpha \in E_\alpha$ and smooth cutoffs $F_{\alpha,\delta} \in C^\infty(S^{2N-1};[0,1])$ equal to $1$ on $E_\alpha$ and supported in the $\delta$-neighborhood $E_\alpha^\delta$ with $\diam(E_\alpha^\delta) < 2\varepsilon$.
+
+On $\supp(F_{\alpha,\delta})$, $|\theta - \theta_\alpha| \le 2\varepsilon$, so $|\langle \theta_\alpha, \theta\rangle|^2 = 1 - |\theta - \theta_\alpha|^2 + \frac{1}{4}|\theta - \theta_\alpha|^4 \ge 1 - 4\varepsilon^2$. By orthonormality of $u_1,\dots,u_N$ and $|\theta_\alpha| = 1$,
+\[
+  \|g_{F_{\alpha,\delta}}\|_{L^2(\R^d)}^2
+  = \int F_{\alpha,\delta}(\theta)^2 \rho
+  \;\le\; \frac{1}{1 - 4\varepsilon^2} \int |\langle \theta_\alpha, u(x)\rangle|^2 \dd x
+  = \frac{1}{1 - 4\varepsilon^2}.
+\]
+Applying the sharp one-particle Gagliardo--Nirenberg inequality to $g_{F_{\alpha,\delta}} \in H^1(\R^d)$ yields
+\[
+  \int F_{\alpha,\delta}(\theta)^2 |\nabla\phi|^2
+  = \int |\nabla g_{F_{\alpha,\delta}}|^2
+  \;\ge\; K_d^{(1)} \frac{\int F_{\alpha,\delta}(\theta)^{2+4/d} \rho^{1+2/d}}{\|g_{F_{\alpha,\delta}}\|_{L^2}^{4/d}}
+  \;\ge\; (1 - 4\varepsilon^2)^{2/d} K_d^{(1)} \mu(E_\alpha).
+\]
+Letting $\delta \downarrow 0$, dominated convergence and $\nu(\partial E_\alpha) = 0$ give $\nu(E_\alpha) \ge (1 - 4\varepsilon^2)^{2/d} K_d^{(1)} \mu(E_\alpha)$. Summing over $\alpha = 1,\dots,M$ yields $W \ge (1 - 4\varepsilon^2)^{2/d} K_d^{(1)} \int_{\R^d} \rho^{1+2/d}\dd x$; letting $\varepsilon \downarrow 0$ proves Theorem~\ref{thm:2d}(c).
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:3d} and Theorem~\ref{thm:higherd}(b)--(c)}\label{sec:closure}
+
+\subsection{Improved 3D constant (Theorem~\ref{thm:3d})}
+In $d = 3$, we retain a fraction $(1 - \alpha)$ of the compression gap $\gamma = \Delta/S$ as in \cite[Sections 6--9]{Zhang26}, combining:
+\begin{itemize}
+\item the certified universal exchange factor $R_X = \RXval$ (Corollary~\ref{cor:exch}(a)) and certified 1D Matrix Nash certificate (\texttt{data/nash.json});
+\item our freshly certified noncommutative cubic SOS certificate (\texttt{data/cubic\_3d.json}) with $\alpha = d_0 = 9/20$ and $c_2 = 3509/1000$ (strictly improving $c_2 = 3.53$ in \cite{Zhang26});
+\item our freshly certified scale-distribution step-function certificate (\texttt{data/groups\_3d.json}) with $k = 8$ and $J = 49473/50000 = 0.989460$ (verified via exact degree-$6$ Bernstein/polar positivity over $104$ panels in \texttt{proof/groups.py}, proving $T - \frac{1}{9} W_3 \ge q_0(3)(J - k\gamma/3) K_3^{\cl} I_3$);
+\item the three-piece tilted rectangle inequality ($r_S < 1.00151987$, verified in \texttt{proof/tilt.py}); and
+\item the Gamma($50$) low-momentum population with $B = 227/10000$.
+\end{itemize}
+Eliminating $\gamma$ with mixing weight $t = Y(1-\alpha)/(Y(1-\alpha) + k q_0(3) M)$, verifying the monotonicity inequality $(1-t)\sum_j C_j/(1+C_j) > \frac{t}{9}(8/9)^{-2/3}$, and evaluating both branches at the rational pivot $u_*$ in \texttt{proof/combine\_all.py} certifies $R_{1,3} \le \RthreeVal$.
+
+\subsection{Explicit bounds for $4 \le d \le 20$ (Theorem~\ref{thm:higherd}(b))}
+For each $4 \le d \le 20$, we combine Theorem~\ref{thm:higherd}(a) with \eqref{eq:R2_nogap}, using the Log-Normal law of Proposition~\ref{prop:Qd}(b) and the certified $\alpha = 1$ cubic SOS constant $c_2 = 3 + d_0 + 1/2000$ from \texttt{data/cubic\_nogap.json} at rational parameters $(d_0, B, v, u_*)$ listed in \texttt{proof/combine\_all.py}. Since $\frac{\dd}{\dd u}\big(\frac{c}{1+cu}\big) = -\frac{c^2}{(1+cu)^2} \le 0$ regardless of the sign of $c$ (handling the negative $C_d$ cleanly!), the single check
+\[
+  1 + C_j u_* > 0 \quad (\forall\, j) \qquad\text{and}\qquad \sum_{j=1}^d \frac{C_j}{1 + C_j u_*} > 0
+\]
+proves that $u \mapsto \prod_{j=1}^d (1 + C_j u)^{1/2}$ is strictly increasing on $[0, u_*]$. Checking both \eqref{eq:univBound1} and \eqref{eq:R2_nogap} at $u_*$ in Arb interval arithmetic establishes every entry of Table~\ref{tab:summary}.
+
+\subsection{Universal all-$d$ closure for $d \ge 21$ (Theorem~\ref{thm:higherd}(c))}
+Fix $d_0 = 1$, $c_2 = 8001/2000$ (the single certified SOS certificate \texttt{cubic\_nogap[1]}), $B = 11/200$, $a = 13/10$, $v = a/d^2$, and pivot $u_d^* := u_0/d$ with $u_0 = 1/4$. Let $d \ge d_{\min} := 21$ and set $x := 1/d \in (0, 1/21]$.
+\begin{enumerate}[label=(\arabic*)]
+\item By Lemma~\ref{lem:q0}, $q_0(d) > e^{-2 L_\infty x}$, where $L_\infty := \log(r_N\sqrt{\pi e/6})$.
+\item Since $\theta_d(a/d^2) = e^{a/(9d^2)}\erfc(\sqrt{a}/2) \le \theta_{\max} := e^{a/(9\cdot 21^2)}\erfc(\sqrt{a}/2)$, we have $M \le M_{\max} := 1 + 3B + c_2 \theta_{\max} B$, hence $Y \ge (1+B) e^{-c_Y x}$ with $c_Y := 2L_\infty - 3\log(1+B) + \log M_{\max} \in (0, 63)$.
+\item Since $D_0 = B\exp\big((a + 2a x + 2\log B)x\big) \le B e^{-\beta_{\min} x}$ with $\beta_{\min} := -2\log B - a - 2a/21 > 0$, the elementary Taylor bounds $e^{-c_Y x} \ge 1 - c_Y x + \frac{1}{2} c_Y^2 (1 - c_Y/63) x^2$ and $e^{-\beta_{\min} x} \le 1 - \beta_{\min} x + \frac{1}{2}\beta_{\min}^2 x^2$ yield $K_0 = Y - D_0 \ge 1 - c_{K,\mathrm{eff}} x$ for all $x \in (0, 1/21]$, where $c_{K,\mathrm{eff}} = c_1 + c_2^{\mathrm{quad}}/21$ with $c_1 = (1+B)c_Y - B\beta_{\min}$ and $c_2^{\mathrm{quad}} = \frac{1}{2}B\beta_{\min}^2 - \frac{1}{2}(1+B)c_Y^2(1-c_Y/63) > 0$. Because $x \mapsto -\frac{1}{2x}\log(1 - c_{K,\mathrm{eff}} x)$ is increasing on $(0, 1/21]$,
+\[
+  K_0^{-d/2} \;\le\; \left(1 - \frac{c_{K,\mathrm{eff}}}{21}\right)^{-21/2} =: R_{2,0}^{\mathrm{up}} \qquad \forall\, d \ge 21.
+\]
+\item For $j < d$, $\text{base}_j = \frac{2}{3d}(3/4)^{j-1} + \frac{1}{9d^2}(9/16)^{j-1}$, summing over $j < d$ to at most $\frac{8}{3d} + \frac{16}{63 d^2}$; for $j = d$, $-\frac{1}{9} < \text{base}_d < 0$ for all $d \ge 4$, so $1 + C_d u > 1 - \frac{1+B}{9}\frac{u_0}{21} > 0$ for every $u \in [0, u_0/d]$. Using $1 + t \le e^t \le e^{\max(t,0)}$ for all $t > -1$ and $J_0 = 1 + 1/a$, we obtain for every $u \in [0, u_0/d]$:
+\[
+  \prod_{j=1}^d (1 + C_j u)^{1/2}
+  \;\le\; \exp\!\left(\frac{u}{2}\sum_{j=1}^d \big(J_0 B + (1+B)\max(\text{base}_j, 0)\big)\right)
+  \;\le\; \exp\!\left(\frac{1}{2}\mathrm{slope}_{\mathrm{up}}\, u_0\right),
+\]
+where $\mathrm{slope}_{\mathrm{up}} := B(1+1/a) + (1+B)(\frac{8}{3} + \frac{16}{63\cdot 21})/21^2$.
+\item In \texttt{proof/combine\_all.py}, Arb verifies $R_{2,0}^{\mathrm{up}} \exp(\frac{1}{2}\mathrm{slope}_{\mathrm{up}} u_0) < r_N R_X \exp(-u_0/(18\cdot 21))$. Since $\exp(-u_0/(18 d))$ increases with $d$, this certifies $\mathcal{R}_d \le r_N R_X e^{-1/(72 d)}$ for $u \le u_d^*$, while Theorem~\ref{thm:higherd}(a) gives $\mathcal{R}_d \le r_N R_X (1 - u_d^*/(9(d-2)))^{(d-2)/2} \le r_N R_X e^{-u_d^*/18} = r_N R_X e^{-1/(72 d)}$ for $u \ge u_d^*$. Finally $e^{-1/(72 d)} \le 1 - 1/(73 d)$ for all $d \ge 21$, and Table~\ref{tab:summary} directly beats $r_N R_X e^{-1/(72 d)}$ for all $3 \le d \le 20$.
+\end{enumerate}
+
+\subsection{Passage to $H^1(\R^d)$ and spectral formulation}
+For any $d \ge 2$, the Gagliardo--Nirenberg--Sobolev exponent $2 + 4/d$ lies strictly below the critical Sobolev exponent $2^* = 2d/(d-2)$ (for $d \ge 3$, $2 + 4/d < 2 + 4/(d-2) = 2^*$; for $d = 2$, $H^1(\R^2) \hookrightarrow L^4(\R^2)$). Approximating any $L^2(\R^d)$-orthonormal family in $H^1(\R^d)$ by smooth compactly supported functions and applying Gram--Schmidt orthonormalization extends \eqref{eq:LTkin} to all $H^1(\R^d)$ families (and to all $H^1(\R^2;\mathcal{H})$ families in Theorem~\ref{thm:2d}(a)). Standard Legendre duality and compact form-perturbation arguments for $V \in L^{1+d/2}(\R^d)$ yield \eqref{eq:LTspec}.
+
+\section{Finite certificates, verification, and attribution}\label{sec:verif}
+
+Running \texttt{python3 -I -B verify.py} executes all checks with assertions enabled in exact integer/rational and Arb ball arithmetic (\texttt{python-flint}), with no numerical optimizer invoked:
+\begin{itemize}
+\item \texttt{data/words.json}, \texttt{data/angles.json}: certified collinear reflection and angular lens data from Zhang \cite{Zhang26} (\texttt{PC-579}, \#804, Apache 2.0), independently re-verified in \texttt{proof/refl.py}, \texttt{proof/charge.py}, and \texttt{proof/lens.py}, and extended via Corollary~\ref{cor:exch}(b) to certify $R_{1,2}^{\op} \le \RtwoOp$.
+\item \texttt{data/nash.json}: freshly generated $1$D Matrix Nash cosine-sum minorant certified via degree-$12$ Arb Taylor enclosures in \texttt{proof/nash.py}.
+\item \texttt{data/cubic\_3d.json}, \texttt{data/cubic\_nogap.json}: seven freshly generated noncommutative cubic SOS certificates verified strictly PD with zero residual across all $114$ cyclic orbits in \texttt{proof/cubic.py}.
+\item \texttt{data/groups\_3d.json}: freshly generated $k = 8$, $J = 49473/50000$ scale-distribution step function verified over $104$ exact rational panels in \texttt{proof/groups.py}.
+\item \texttt{data/townes\_2d.json}: freshly generated $6$-Gaussian radial trial function verified in pure rational arithmetic in \texttt{proof/townes.py}.
+\item \texttt{proof/tilt.py}, \texttt{proof/combine\_all.py}: three-piece rectangle tilt (adapted from \cite{Zhang26}) and final Arb assembly of Theorems~\ref{thm:2d}, \ref{thm:3d}, and \ref{thm:higherd}.
+\end{itemize}
+Independent numerical and Monte Carlo cross-checks (\texttt{scripts/crosscheck.py}) and adversarial negative tests confirming that corrupted certificates are rejected (\texttt{scripts/negative\_tests.py}) accompany the repository.
+
+\begin{thebibliography}{9}
+\bibitem{LT75} E. H. Lieb and W. Thirring. \emph{Bound for the kinetic energy of fermions which proves the stability of matter}. Phys. Rev. Lett. 35 (1975), 687--689.
+\bibitem{LT76} E. H. Lieb and W. Thirring. \emph{Inequalities for the moments of the eigenvalues of the Schr\"odinger Hamiltonian and their relation to Sobolev inequalities}. Studies in Mathematical Physics (1976), 269--303.
+\bibitem{Frank20} R. L. Frank. \emph{The Lieb--Thirring inequalities: recent results and open problems}. \href{https://arxiv.org/abs/2007.09326}{arXiv:2007.09326} (2020).
+\bibitem{SS23} R. Seiringer and J. P. Solovej. \emph{The Lieb--Thirring inequality for the sum of eigenvalues: a new approach}. \href{https://arxiv.org/abs/2303.04504v2}{arXiv:2303.04504v2} (2023).
+\bibitem{RS26} L. Read and M. R. Schulz. \emph{The sharp one-dimensional Lieb--Thirring inequality for the sum of eigenvalues}. \href{https://arxiv.org/abs/2609.10478v2}{arXiv:2609.10478v2} (2026).
+\bibitem{Uyar26} A. Uyar. \emph{An upper bound below 1.13 for the three-dimensional Lieb--Thirring ratio}. \href{https://doi.org/10.5281/zenodo.25121253}{doi:10.5281/zenodo.25121253} (12 December 2026).
+\bibitem{UyarReport} A. Uyar. \emph{Track 173, Round 3. The three-dimensional sum of negative eigenvalues}. \href{https://github.com/aliuyar1234/verified-math-bounds/blob/ce9e5c531d333fe71c389e4bd579f4eb7bfc1df5/173-lieb-thirring-3d-constant/R3_REPORT.md}{Detailed report} (2026).
+\bibitem{Zhang26} J. Zhang. \emph{Upper bounds for the three-dimensional Lieb--Thirring ratio from Fourier projections}. Physics Commons \texttt{PC-579}, Issue \#804 (14 December 2026).
+\end{thebibliography}
+\end{document}

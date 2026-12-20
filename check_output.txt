@@ -1,0 +1,63 @@
+==============================================================================
+PC-2802 RIGOROUS VERIFICATION (python-flint exact + Arb interval arithmetic)
+==============================================================================
+
+[1/7] Verifying 2D Townes 6-Gaussian exact rational trial bound...
+2D Townes trial (6 Gaussians): K_2^(1) <= [5.85044853582 +/- 2.91e-12], exact rational R_{1,2}^(1) >= [1.07396642646 +/- 3.43e-12]
+
+[2/7] Verifying freshly certified noncommutative cubic SOS Gram matrices...
+Cubic 3D: alpha=9/20, d0=9/20, c2=3509/1000 (3.50900), blocks=[7, 8, 13, 11] strictly PD, 114 orbits exact zero.
+Cubic no-gap (alpha=1): certified 6 d0 values ['2/5', '1/2', '3/5', '3/4', '9/10', '1'], all blocks strictly PD, all orbits exact zero.
+
+[3/7] Verifying freshly certified 3D scale-distribution (groups) step function...
+Groups 3D: k=8, J=49473/50000 (0.989460), 63 steps, 104 exact panels (max depth 3).
+
+[4/7] Verifying 3D three-piece tilted rectangle moment estimate...
+Tilt 3D: K=[1.1210576131832 +/- 1.85e-15], r_S=[1.00151986272561 +/- 3.19e-15] < 100151987/100000000 (1536 panels).
+
+[5/7] Verifying 1D Matrix Nash Fourier cosine-sum minorant...
+Nash 1D: span=96, 108 atoms, cutoff=15, 12447 leaves (max depth 20), certified kappa=843229/250000 (3.37291600), r_N=[1.00001085102 +/- 3.16e-12].
+
+[6/7] Verifying collinear reflection & angular exchange (all d >= 3 + 2D S^1 absorption)...
+Exchange local squares: 19 bands, 608 strictly PD blocks.
+Transported three-site coefficients: 2014.
+Nonzero cyclic classes across bands: 29071
+Charged remainder times 10^14, rounded up: 16160
+Lens: lam=41/40, n=128, 1898 cells, doubled area=1/2 verified.
+Lens: lam=65/64, n=200, 4737 cells, doubled area=1/2 verified.
+Lens: lam=101/100, n=320, 11431 cells, doubled area=1/2 verified.
+Angular charge: 24 profiles, 2426 intervals.
+Joint polynomial (d >= 3): degree 38, 2431 panels, depth 2.
+Certified universal exchange factor (all d >= 3): R_X <= 28377693/25000000 (1.13510772).
+2D S^1-absorption operator-valued bound: R_{1,2}^{op} <= [1.13797246521 +/- 1.80e-12] <= 1137973/1000000 (1.137973).
+
+[7/7] Assembling all theorems across d = 2, 3, 4..20, and all d >= 21...
+
+=== ASSEMBLING ALL PC-2802 THEOREMS (r_N = [1.000010851023 +/- 1.59e-13], R_X = 28377693/25000000) ===
+Theorem 2D (global operator-valued): R_{1,2}^{op} <= 1137973/1000000 (1.137973)
+Theorem 2D (exact conjecture): R_{1,2}(0) <= [1.045006394 +/- 1.95e-10], R_{1,2}(3/50) <= [1.073900677 +/- 3.30e-10] < R_{1,2}^(1) >= [1.073966426 +/- 4.57e-10] -> PROVED on [0, 3/50]!
+Theorem 3D (new record): pivot u*=221871/1250000, R1(u*)=[1.12387095465 +/- 3.39e-12], R2(u*)=[1.12387097737 +/- 1.61e-12] < 1123871/1000000 (1.123871)!
+Theorem Higher-d (explicit d = 4..20, first sub-2/sqrt(3) bounds):
+  d= 4: R_{1,d} <= 1.12601 (112601/100000)  [u*=0.144519, R1=[1.126006347 +/- 4.90e-10], R2=[1.126006341 +/- 2.54e-10]]
+  d= 5: R_{1,d} <= 1.12709 (112709/100000)  [u*=0.127629, R1=[1.127080987 +/- 3.60e-10], R2=[1.127081207 +/- 4.48e-10]]
+  d= 6: R_{1,d} <= 1.12798 (56399/50000)  [u*=0.113438, R1=[1.127977655 +/- 2.61e-10], R2=[1.127977833 +/- 4.59e-10]]
+  d= 7: R_{1,d} <= 1.12872 (14109/12500)  [u*=0.101775, R1=[1.128712762 +/- 1.01e-10], R2=[1.128712686 +/- 4.89e-10]]
+  d= 8: R_{1,d} <= 1.12935 (22587/20000)  [u*=0.091750, R1=[1.129343903 +/- 2.08e-10], R2=[1.129344141 +/- 4.74e-11]]
+  d= 9: R_{1,d} <= 1.12990 (11299/10000)  [u*=0.082983, R1=[1.129895555 +/- 7.35e-11], R2=[1.129895453 +/- 1.59e-10]]
+  d=10: R_{1,d} <= 1.13038 (56519/50000)  [u*=0.075326, R1=[1.130377261 +/- 2.65e-10], R2=[1.130377384 +/- 7.95e-11]]
+  d=11: R_{1,d} <= 1.13079 (113079/100000)  [u*=0.068827, R1=[1.130786103 +/- 3.53e-11], R2=[1.130786046 +/- 8.74e-11]]
+  d=12: R_{1,d} <= 1.13114 (56557/50000)  [u*=0.063227, R1=[1.131138400 +/- 1.34e-10], R2=[1.131138429 +/- 6.44e-12]]
+  d=13: R_{1,d} <= 1.13145 (22629/20000)  [u*=0.058305, R1=[1.131448063 +/- 1.84e-11], R2=[1.131448219 +/- 2.06e-10]]
+  d=14: R_{1,d} <= 1.13173 (113173/100000)  [u*=0.053969, R1=[1.131720881 +/- 1.20e-10], R2=[1.131721028 +/- 2.66e-10]]
+  d=15: R_{1,d} <= 1.13197 (113197/100000)  [u*=0.050138, R1=[1.131961947 +/- 5.27e-11], R2=[1.131961742 +/- 1.09e-10]]
+  d=16: R_{1,d} <= 1.13218 (56609/50000)  [u*=0.046743, R1=[1.132175598 +/- 1.03e-10], R2=[1.132175455 +/- 4.51e-10]]
+  d=17: R_{1,d} <= 1.13237 (113237/100000)  [u*=0.043723, R1=[1.132365668 +/- 1.71e-12], R2=[1.132365554 +/- 1.58e-10]]
+  d=18: R_{1,d} <= 1.13254 (56627/50000)  [u*=0.041027, R1=[1.132535362 +/- 2.97e-10], R2=[1.132535654 +/- 2.03e-10]]
+  d=19: R_{1,d} <= 1.13269 (113269/100000)  [u*=0.038613, R1=[1.132687319 +/- 3.49e-10], R2=[1.132687849 +/- 4.18e-10]]
+  d=20: R_{1,d} <= 1.13283 (113283/100000)  [u*=0.036478, R1=[1.132821724 +/- 1.11e-10], R2=[1.132821931 +/- 1.60e-10]]
+Theorem All-d (every d >= 21, hence all d >= 3): R_2(u_0/d) <= [1.1341162337 +/- 8.74e-12] < r_N*R_X*exp(-1/(72*21)) = [1.1343695445 +/- 2.11e-11] -> PROVED R_{1,d} <= r_N * R_X * exp(-1/(72 d)) <= r_N * R_X * (1 - 1/(73 d)) for ALL d >= 3!
+
+ALL PC-2802 THEOREMS RIGOROUSLY CERTIFIED IN PYTHON-FLINT!
+==============================================================================
+VERIFICATION COMPLETE: ALL CHECKS PASSED in 170.5s.
+==============================================================================
