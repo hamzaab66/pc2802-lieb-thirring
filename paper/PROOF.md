@@ -20,13 +20,13 @@ where $L_{1,d}^{\mathrm{cl}} = (4\pi)^{-d/2} / \Gamma(2 + d/2)$ and $K_d^{\mathr
 
 ## 2. Main Theorems Proved
 
-1. **Theorem 1.1(a) — Global 2D Operator-Valued Bound:**
+1. **Theorem 1.1(a) — Global 2D Operator-Valued Bound (and Higher-$d$ Operator-Valued Lift):**
    For every separable Hilbert space $\mathcal{H}$ and every $L^2(\mathbb{R}^2;\mathcal{H})$-orthonormal family $u_1,\dots,u_N \in H^1(\mathbb{R}^2;\mathcal{H})$ with $\gamma(x) = \sum_{n=1}^N |u_n(x)\rangle\langle u_n(x)|$,
    $$R_{1,2} \;\le\; R_{1,2}^{\mathrm{op}} \;\le\; \frac{1137973}{1000000} = 1.137973.$$
-   This improves Read–Schulz ($2/\sqrt{3} \approx 1.154701$) by $0.01673$ and Uyar ($1.14291$) by $0.00494$.
+   This improves Uyar's concurrent operator-valued bound ($1.14291$, Eq. (14) of `doi:10.5281/zenodo.25121253`) by $0.00494$ (and Read–Schulz's $2/\sqrt{3} \approx 1.154701$ by $0.01673$). By dimension lifting (Laptev–Weidl 2000, Theorem 3.1; Schimmer `arXiv:2203.06051`, Theorem 8), this also yields $R_{1,d}^{\mathrm{op}} \le 1.137973$ for every $d \ge 2$.
 
-2. **Theorem 1.1(b)–(c) — Exact 2D Conjecture on $[0, 3/50] \cup \{1\}$ (and All $d \ge 1$ at $u = 1$):**
-   - For every $N \ge 1$ and every orthonormal family in $H^1(\mathbb{R}^2;\mathbb{C})$ with $0 \le u = W/T \le 3/50 = 0.06$, the **exact** conjectured inequality holds:
+2. **Theorem 1.1(b)–(c) — Exact 2D Conjecture Extended to $[0, 3/50] \cup \{1\}$ (and All $d \ge 1$ at $u = 1$):**
+   - Seiringer and Solovej (`arXiv:2303.04504v2`, Theorem 1 with Eq. (4)) already imply the sharp 2D inequality $T \ge K_2^{(1)}\int \rho^2$ for $u \le 0.001$ (taking $\varepsilon = 0.01$ gives $\mathcal{R}_2 \le 1.05 e^{0.02} \approx 1.07121 < 15/14 \approx 1.07143 \le R_{1,2}^{(1)}$ via $\psi(x) = (1+|x|^2)^{-2}$). We extend this rigorous low-gradient interval by a factor of $60$ to $0 \le u = W/T \le 3/50 = 0.06$ for every $N \ge 1$:
      $$T \;\ge\; K_2^{(1)} \int_{\mathbb{R}^2} \rho(x)^2\,dx.$$
    - For **every** $d \ge 1$, **every** $N \ge 1$, and any orthonormal family in $H^1(\mathbb{R}^d;\mathbb{C})$ with $u = W/T = 1$ (i.e. $T = W$),
      $$T = W \;\ge\; K_d^{(1)} \int_{\mathbb{R}^d} \rho(x)^{1+2/d}\,dx.$$
@@ -36,10 +36,11 @@ where $L_{1,d}^{\mathrm{cl}} = (4\pi)^{-d/2} / \Gamma(2 + d/2)$ and $K_d^{\mathr
    $$R_{1,3} \;\le\; \frac{1123871}{1000000} = 1.123871,$$
    strictly improving Jinbo Zhang's `1.123895` (`PC-579`, `#804`) by $0.000024$, using freshly certified noncommutative cubic SOS Gram matrices (`alpha = d_0 = 9/20`, `c_2 = 3509/1000` vs `3.53`), freshly certified scale-distribution step functions (`k = 8`, `J = 49473/50000 = 0.989460` vs `k = 29/4, J = 0.987961`), and a freshly certified 108-atom $L=96$ Matrix Nash minorant (`kappa = 843229/250000`, `r_N = 1.000010851`).
 
-4. **Theorem 1.3 — First Bounds Below $2/\sqrt{3}$ in EVERY Higher Dimension $d \ge 4$:**
+4. **Theorem 1.3 — Improved Higher-Dimensional Scalar Bounds and Universal All-$d$ Closure ($d \ge 4$):**
+   Strictly improving the concurrent lifted bound $1.14291$ obtained from Uyar's operator-valued Eq. (14) via dimension lifting (Laptev–Weidl Theorem 3.1; Schimmer `arXiv:2203.06051` Theorem 8), as well as Read–Schulz's $2/\sqrt{3}$ and our own lifted operator-valued bound $1.137973$:
    - **Universal decreasing bound (every $d \ge 3$):**
      $$\mathcal{R}_d(\{u_n\}) \;\le\; r_N R_X \left(1 - \frac{u}{9(d-2)}\right)^{\frac{d-2}{2}} \;\le\; r_N R_X e^{-u/18} \qquad \forall\, d \ge 3,\ \forall\, u \in [0, 1],$$
-     where $R_X = 28377693/25000000 = 1.13510772$ and $r_N < 1.000011$ (hence $R_{1,d} \le r_N R_X < 1.135121 < 2/\sqrt{3}$ uniformly across all $d \ge 3$).
+     where $R_X = 28377693/25000000 = 1.13510772$ and $r_N < 1.000011$ (hence $R_{1,d} \le r_N R_X < 1.135121 < 1.14291$ uniformly across all $d \ge 3$).
    - **Explicit certified bounds for $4 \le d \le 20$:**
      $R_{1,4} \le 1.12601$, $R_{1,5} \le 1.12709$, $R_{1,6} \le 1.12798$, $R_{1,7} \le 1.12872$, $R_{1,8} \le 1.12935$, $R_{1,9} \le 1.12990$, $R_{1,10} \le 1.13038$, $R_{1,14} \le 1.13173$, $R_{1,15} \le 1.13197$, …, $R_{1,20} \le 1.13283$.
    - **Universal strict improvement for ALL $d \ge 3$:**

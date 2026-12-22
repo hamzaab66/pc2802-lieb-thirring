@@ -50,9 +50,9 @@
 \begin{abstract}
 We establish new rigorous, computer-verified upper bounds on the sharp Lieb--Thirring kinetic-energy ratio $R_{1,d} = (K_d^{\cl}/K_d)^{d/2} = L_{1,d}/L_{1,d}^{\cl}$ across every spatial dimension $d \ge 2$ (Physics Commons problem \texttt{PC-2802}), together with exact confirmations of the conjectured two-dimensional inequality at both ends of the density-gradient spectrum. Specifically:
 \begin{enumerate}[label=(\roman*)]
-\item In dimension $d = 2$, an exact alternating-harmonic-tail spectral bound on $S^1$, $\Gop_2 + (1-\log 2)I \ge \Pi_1$, absorbed directly into the one-dimensional Read--Schulz weight yields the global operator-valued bound $R_{1,2}^{\op} \le \RtwoOp$, improving both Read--Schulz ($2/\sqrt{3} \approx 1.154701$) and Uyar ($1.14291$). Moreover, we prove the \emph{exact} conjectured inequality $T \ge K_2^{(1)}\int_{\R^2}\rho^2\dd x$ for arbitrary fermion number $N \ge 1$ both on the low-gradient regime $0 \le u := W/T \le 3/50$ and at the maximal-gradient endpoint $u = 1$ (indeed, $T = W \implies T \ge K_d^{(1)}\int_{\R^d}\rho^{1+2/d}\dd x$ for every $d \ge 1$ and $N \ge 1$).
+\item In dimension $d = 2$, an exact alternating-harmonic-tail spectral bound on $S^1$, $\Gop_2 + (1-\log 2)I \ge \Pi_1$, absorbed directly into the one-dimensional Read--Schulz weight yields the global operator-valued bound $R_{1,2}^{\op} \le \RtwoOp$, improving both Read--Schulz ($2/\sqrt{3} \approx 1.154701$) and Uyar ($1.14291$), and by dimension lifting \cite{LW00,Schimmer22} also improving the global operator-valued bound to $R_{1,d}^{\op} \le \RtwoOp$ for all $d \ge 2$. Moreover, we extend the rigorous low-gradient regime on which the \emph{exact} conjectured inequality $T \ge K_2^{(1)}\int_{\R^2}\rho^2\dd x$ holds for arbitrary fermion number $N \ge 1$ from $u := W/T \le 0.001$ (implied by Seiringer--Solovej \cite{SS23}) by a factor of $60$ to $0 \le u \le 3/50 = 0.06$, and prove the exact one-particle bound at the maximal-gradient endpoint $u = 1$ ($T = W \implies T \ge K_d^{(1)}\int_{\R^d}\rho^{1+2/d}\dd x$ for every $d \ge 1$ and $N \ge 1$).
 \item In dimension $d = 3$, freshly certified noncommutative cubic sum-of-squares Gram matrices ($\alpha = d_0 = 9/20$, $c_2 = 3509/1000$), scale-distribution step functions ($k = 8$, $J = 49473/50000$), and a $108$-atom Matrix Nash minorant ($\kappa = 843229/250000$) strictly improve the global bound to $R_{1,3} \le \RthreeVal$, sharpening Zhang's $1.123895$ (\texttt{PC-579}, \#804).
-\item In all higher dimensions $d \ge 4$, where no bound below Read--Schulz's $2/\sqrt{3}$ was previously known, an elementary equatorial-restriction positivity lemma proves $\Gop_d \ge (\log 2)\Pi_1$ on $S^{d-1}$ for all $d \ge 3$. Combined with a Grassmannian $2$-plane Plancherel identity and inductive gradient-retaining slicing, this establishes the universal decreasing estimate $\mathcal{R}_d \le r_N R_X (1 - u/(9(d-2)))^{(d-2)/2}$, giving $R_{1,d} \le r_N R_X < 1.135121$ uniformly for all $d \ge 3$. Combining this with general-$d$ weighted slicing, $-\frac{1}{9}W_d$ retention, and closed-form Log-Normal low-momentum ensembles yields explicit certified bounds for all $4 \le d \le 20$ (starting with $R_{1,4} \le 1.12601$) and the universal all-dimension strict improvement $R_{1,d} \le r_N R_X \exp(-1/(72 d)) \le r_N R_X(1 - 1/(73 d))$ for every $d \ge 3$.
+\item In all higher dimensions $d \ge 4$, strictly improving the concurrent bound $1.14291$ obtained by lifting Uyar's operator-valued $2$D bound \cite{Uyar26,UyarReport,LW00,Schimmer22} (as well as Read--Schulz's $2/\sqrt{3}$ and our own lifted operator-valued bound $\RtwoOp$), an elementary equatorial-restriction positivity lemma proves $\Gop_d \ge (\log 2)\Pi_1$ on $S^{d-1}$ for all $d \ge 3$. Combined with a Grassmannian $2$-plane Plancherel identity and inductive gradient-retaining slicing, this establishes the universal decreasing estimate $\mathcal{R}_d \le r_N R_X (1 - u/(9(d-2)))^{(d-2)/2}$, giving $R_{1,d} \le r_N R_X < 1.135121$ uniformly for all $d \ge 3$. Combining this with general-$d$ weighted slicing, $-\frac{1}{9}W_d$ retention, and closed-form Log-Normal low-momentum ensembles yields explicit certified bounds for all $4 \le d \le 20$ (starting with $R_{1,4} \le 1.12601$) and the universal all-dimension strict improvement $R_{1,d} \le r_N R_X \exp(-1/(72 d)) \le r_N R_X(1 - 1/(73 d))$ for every $d \ge 3$.
 \end{enumerate}
 All finite algebraic identities, positive-definiteness checks, and interval bounds are verified in exact integer/rational and Arb ball arithmetic via \texttt{python-flint} without any optimizer in the verifier. The full sharp conjectures $K_2 = K_2^{(1)}$ (at intermediate $u \in (3/50, 1)$) and $K_3 = K_3^{\cl}$ remain open.
 \end{abstract}
@@ -91,9 +91,9 @@ and the dimensionless Lieb--Thirring ratio is
 \]
 Let $K_d^{(1)} := \inf_{0 \neq \psi \in H^1(\R^d)} \frac{\|\nabla\psi\|_2^2 \|\psi\|_2^{4/d}}{\|\psi\|_{2+4/d}^{2+4/d}}$ denote the sharp one-particle Gagliardo--Nirenberg constant, with $R_{1,d}^{(1)} := (K_d^{\cl}/K_d^{(1)})^{d/2}$. The classical Lieb--Thirring conjecture \cite{LT76,Frank20} asserts $K_d = \min(K_d^{(1)}, K_d^{\cl})$, i.e.\ $K_1 = K_1^{(1)} = \pi^2/4$, $K_2 = K_2^{(1)} = \|Q_{\mathrm{Townes}}\|_2^2/2 \approx 5.850448$ ($R_{1,2}^{(1)} \approx 1.073966$), and $K_d = K_d^{\cl}$ ($R_{1,d} = 1$) for all $d \ge 3$.
 
-In September 2026, building on the reflection framework of Seiringer and Solovej \cite{SS23}, Read and Schulz \cite{RS26} settled $d=1$ ($K_1 = \pi^2/4$, $R_{1,1} = 2/\sqrt{3}$) and, by operator-valued lifting, proved $R_{1,d} \le 2/\sqrt{3} \approx 1.1547005$ for all $d \ge 2$. In December 2026, Uyar \cite{Uyar26,UyarReport} introduced directional Fourier-exchange and weighted-slicing methods in $d=3$, establishing $R_{1,3} < 1.1299712$ together with an intermediate operator-valued $2$D bound $R_{1,2}^{\op} \le 1.14291$. Immediately thereafter, Zhang \cite{Zhang26} (\texttt{PC-579}, \#804) introduced four-site reflection Gram inequalities, lens-based asymmetric angular majorants, a $1$D matrix Nash minorant, a three-piece rectangle tilt, and a noncommutative cubic trace certificate to achieve $R_{1,3} \le 1.123895$.
+In September 2026, Read and Schulz \cite{RS26} settled $d=1$ ($K_1 = \pi^2/4$, $R_{1,1} = 2/\sqrt{3}$) and, by operator-valued dimension lifting \cite{LW00,Schimmer22}, proved $R_{1,d} \le 2/\sqrt{3} \approx 1.1547005$ for all $d \ge 2$. In December 2026, Uyar \cite{Uyar26,UyarReport} introduced directional Fourier-exchange and weighted-slicing methods in $d=3$, establishing $R_{1,3} < 1.1299712$ together with an operator-valued $2$D bound $R_{1,2}^{\op} \le 1.14291$ (Eq.~(14) of \cite{UyarReport}). By Laptev--Weidl dimension lifting (\cite[Theorem 3.1]{LW00}; see also \cite[Theorem 8]{Schimmer22}), Uyar's operator-valued $2$D bound immediately yields the concurrent bound $R_{1,d} \le R_{1,d}^{\op} \le 1.14291$ for every $d \ge 2$ (and in particular for all $d \ge 4$). Immediately thereafter, Zhang \cite{Zhang26} (\texttt{PC-579}, \#804) introduced four-site reflection Gram inequalities, lens-based asymmetric angular majorants, a $1$D matrix Nash minorant, a three-piece rectangle tilt, and a noncommutative cubic trace certificate to achieve $R_{1,3} \le 1.123895$.
 
-For $d = 2$, no bound below $1.14291$ was known, nor was the exact conjectured constant $K_2^{(1)}$ proved on any positive-measure $u$-regime for arbitrary $N \ge 1$. For every $d \ge 4$, no bound below Read--Schulz's $2/\sqrt{3} \approx 1.1547005$ was known. We address all dimensions $d \ge 2$ simultaneously.
+In dimension $d = 2$, gradient-corrected kinetic-energy bounds already yield the exact conjectured constant $K_2^{(1)}$ at very small gradient fraction $u = W/T$: specifically, Seiringer and Solovej \cite[Theorem 1 and Eq.~(4)]{SS23} proved $T \ge 2\pi e^{-2\varepsilon} I_2 - \frac{1}{2\varepsilon} W$ for all $\varepsilon > 0$ (hence $\mathcal{R}_2 \le e^{2\varepsilon}(1 + u/(2\varepsilon))$). Taking $\varepsilon = 0.01$ gives $\mathcal{R}_2 \le 1.05 e^{0.02} \approx 1.07121$ whenever $u \le 0.001$, whereas the elementary one-particle trial function $\psi(x) = (1 + |x|^2)^{-2}$ on $\R^2$ satisfies $K_2^{(1)} \le 28\pi/15$ and hence $R_{1,2}^{(1)} \ge 15/14 \approx 1.07143 > 1.07121$, already establishing $T \ge K_2^{(1)}\int_{\R^2}\rho^2\dd x$ for $u \le 0.001$. We extend this rigorous low-gradient interval by a factor of $60$ to $u \le 3/50 = 0.06$, establish the exact one-particle bound at $u = 1$ in every $d \ge 1$, sharpen the global operator-valued $2$D bound below $1.14291$, sharpen $d = 3$ below $1.123895$, and strictly improve the concurrent lifted bound $1.14291$ in every higher dimension $d \ge 4$.
 
 \begin{theorem}[Dimension $d = 2$: global operator-valued bound and exact conjecture regimes]\label{thm:2d}
 \begin{enumerate}[label=(\alph*)]
@@ -103,7 +103,8 @@ For $d = 2$, no bound below $1.14291$ was known, nor was the exact conjectured c
   \;\ge\; \frac{2\pi}{\RtwoOp} \int_{\R^2} \Tr_{\mathcal{H}}(\gamma(x)^2) \dd x,
   \qquad\text{hence}\quad R_{1,2} \le R_{1,2}^{\op} \le \frac{1137973}{1000000} = \RtwoOp.
 \]
-\item \emph{(Exact 2D conjecture on a low-gradient regime.)} For every $N \ge 1$ and every $L^2(\R^2)$-orthonormal family $u_1,\dots,u_N \in H^1(\R^2;\C)$ satisfying $u = W/T \le 3/50 = 0.06$,
+By dimension lifting \cite{LW00,Schimmer22}, this also gives $R_{1,d}^{\op} \le \RtwoOp$ for every $d \ge 2$.
+\item \emph{(Exact 2D conjecture extended to $0 \le u \le 3/50$.)} Extending the low-gradient range $u \le 0.001$ implied by \cite{SS23}, for every $N \ge 1$ and every $L^2(\R^2)$-orthonormal family $u_1,\dots,u_N \in H^1(\R^2;\C)$ satisfying $u = W/T \le 3/50 = 0.06$,
 \[
   T \;\ge\; K_2^{(1)} \int_{\R^2} \rho(x)^2 \dd x.
 \]
@@ -125,14 +126,14 @@ For every $N \ge 1$ and every $L^2(\R^3)$-orthonormal family $u_1,\dots,u_N \in 
 strictly improving \cite{Zhang26} ($1.123895$).
 \end{theorem}
 
-\begin{theorem}[All higher dimensions $d \ge 4$: first sub-$2/\sqrt{3}$ bounds and universal all-$d$ closure]\label{thm:higherd}
+\begin{theorem}[All higher dimensions $d \ge 4$: improved scalar bounds and universal all-$d$ closure]\label{thm:higherd}
 Let $R_X = 28377693/25000000 = \RXval$ and let $r_N$ be the certified one-dimensional Matrix Nash factor of Section~\ref{sec:nash} ($r_N < \rNval < 1.000011$, so $r_N R_X < 1.135121$).
 \begin{enumerate}[label=(\alph*)]
 \item \emph{(Universal gradient-decreasing bound.)} For every $d \ge 3$, every $N \ge 1$, and every orthonormal family in $H^1(\R^d;\C)$,
 \begin{equation}\label{eq:univBound1}
   \mathcal{R}_d(\{u_n\}) \;\le\; r_N R_X \left(1 - \frac{u}{9(d-2)}\right)^{\frac{d-2}{2}} \;\le\; r_N R_X e^{-u/18}.
 \end{equation}
-In particular, $R_{1,d} \le r_N R_X < 1.135121 < 2/\sqrt{3}$ uniformly for every $d \ge 3$.
+In particular, $R_{1,d} \le r_N R_X < 1.135121 < 1.14291$ uniformly for every $d \ge 3$, strictly improving both the lifted Uyar bound $1.14291$ \cite{Uyar26,LW00,Schimmer22} and our lifted operator-valued bound $\RtwoOp$.
 \item \emph{(Explicit certified bounds for $4 \le d \le 20$.)} For every integer $4 \le d \le 20$, $R_{1,d}$ satisfies the certified rational upper bound listed in Table~\ref{tab:summary}, starting with $R_{1,4} \le 1.12601$, $R_{1,5} \le 1.12709$, $R_{1,6} \le 1.12798$, $R_{1,10} \le 1.13038$, and $R_{1,20} \le 1.13283$.
 \item \emph{(Universal strict improvement for every $d \ge 3$.)} For every integer $d \ge 3$,
 \[
@@ -143,33 +144,33 @@ In particular, $R_{1,d} \le r_N R_X < 1.135121 < 2/\sqrt{3}$ uniformly for every
 
 \begin{table}[h]
 \centering
-\caption{Certified upper bounds on $R_{1,d} = L_{1,d}/L_{1,d}^{\cl}$ across every dimension $d \ge 2$, compared against previous best rigorous bounds ($2/\sqrt{3} \approx 1.154701$ \cite{RS26}; $1.14291$ in $d=2$ \cite{UyarReport}; $1.123895$ in $d=3$ \cite{Zhang26}).}\label{tab:summary}
+\caption{Certified upper bounds on $R_{1,d} = L_{1,d}/L_{1,d}^{\cl}$ across every dimension $d \ge 2$, compared against the previous / concurrent rigorous baselines: $1.14291$ in $d = 2$ \cite{Uyar26,UyarReport} and lifted to all $d \ge 4$ via \cite[Theorem 3.1]{LW00} and \cite[Theorem 8]{Schimmer22} (improving Read--Schulz's $2/\sqrt{3} \approx 1.154701$ \cite{RS26}); $u \le 0.001$ for exact $K_2^{(1)}$ from Seiringer--Solovej \cite[Theorem 1 and Eq.~(4)]{SS23}; and $1.123895$ in $d = 3$ \cite{Zhang26}.}\label{tab:summary}
 \small
 \begin{tabular}{@{}rcccc@{}}
 \toprule
-Dim $d$ & Previous best $R_{1,d}$ & Our certified bound & Optimal pivot $u_*$ & Improvement \\
+Dim $d$ & Prior / concurrent baseline & Our certified bound & Optimal pivot $u_*$ & Improvement \\
 \midrule
-$2$ (op.-val.) & $1.14291$ \cite{UyarReport} & $\mathbf{\RtwoOp}$ & all $u \in [0,1]$ & $-0.00494$ \\
-$2$ (exact) & $u$ open & $K_2^{(1)}$ exact on $[0, 0.06] \cup \{1\}$ & --- & exact \\
+$2$ (op.-val.) & $1.14291$ \cite{Uyar26,UyarReport} & $\mathbf{\RtwoOp}$ & all $u \in [0,1]$ & $-0.00494$ \\
+$2$ (exact) & $u \le 0.001$ \cite{SS23} & $K_2^{(1)}$ exact on $[0, 0.06] \cup \{1\}$ & --- & $60\times$ low-$u$ + $\{1\}$ \\
 $3$ & $1.123895$ \cite{Zhang26} & $\mathbf{\RthreeVal}$ & $0.1774968$ & $-0.000024$ \\
-$4$ & $1.154701$ \cite{RS26} & $\mathbf{1.12601}$ & $0.144519$ & $-0.02869$ \\
-$5$ & $1.154701$ \cite{RS26} & $\mathbf{1.12709}$ & $0.127629$ & $-0.02761$ \\
-$6$ & $1.154701$ \cite{RS26} & $\mathbf{1.12798}$ & $0.113438$ & $-0.02672$ \\
-$7$ & $1.154701$ \cite{RS26} & $\mathbf{1.12872}$ & $0.101775$ & $-0.02598$ \\
-$8$ & $1.154701$ \cite{RS26} & $\mathbf{1.12935}$ & $0.091750$ & $-0.02535$ \\
-$9$ & $1.154701$ \cite{RS26} & $\mathbf{1.12990}$ & $0.082983$ & $-0.02480$ \\
-$10$ & $1.154701$ \cite{RS26} & $\mathbf{1.13038}$ & $0.075326$ & $-0.02432$ \\
-$11$ & $1.154701$ \cite{RS26} & $\mathbf{1.13079}$ & $0.068827$ & $-0.02391$ \\
-$12$ & $1.154701$ \cite{RS26} & $\mathbf{1.13114}$ & $0.063227$ & $-0.02356$ \\
-$13$ & $1.154701$ \cite{RS26} & $\mathbf{1.13145}$ & $0.058305$ & $-0.02325$ \\
-$14$ & $1.154701$ \cite{RS26} & $\mathbf{1.13173}$ & $0.053969$ & $-0.02297$ \\
-$15$ & $1.154701$ \cite{RS26} & $\mathbf{1.13197}$ & $0.050138$ & $-0.02273$ \\
-$16$ & $1.154701$ \cite{RS26} & $\mathbf{1.13218}$ & $0.046743$ & $-0.02252$ \\
-$17$ & $1.154701$ \cite{RS26} & $\mathbf{1.13237}$ & $0.043723$ & $-0.02233$ \\
-$18$ & $1.154701$ \cite{RS26} & $\mathbf{1.13254}$ & $0.041027$ & $-0.02216$ \\
-$19$ & $1.154701$ \cite{RS26} & $\mathbf{1.13269}$ & $0.038613$ & $-0.02201$ \\
-$20$ & $1.154701$ \cite{RS26} & $\mathbf{1.13283}$ & $0.036478$ & $-0.02187$ \\
-all $d \ge 21$ & $1.154701$ \cite{RS26} & $\mathbf{r_N R_X e^{-1/(72d)} < 1.135121}$ & $1/(4d)$ & $\ge -0.01958$ \\
+$4$ & $1.14291$ \cite{Uyar26,LW00,Schimmer22} & $\mathbf{1.12601}$ & $0.144519$ & $-0.01690$ \\
+$5$ & $1.14291$ \cite{Uyar26,LW00,Schimmer22} & $\mathbf{1.12709}$ & $0.127629$ & $-0.01582$ \\
+$6$ & $1.14291$ \cite{Uyar26,LW00,Schimmer22} & $\mathbf{1.12798}$ & $0.113438$ & $-0.01493$ \\
+$7$ & $1.14291$ \cite{Uyar26,LW00,Schimmer22} & $\mathbf{1.12872}$ & $0.101775$ & $-0.01419$ \\
+$8$ & $1.14291$ \cite{Uyar26,LW00,Schimmer22} & $\mathbf{1.12935}$ & $0.091750$ & $-0.01356$ \\
+$9$ & $1.14291$ \cite{Uyar26,LW00,Schimmer22} & $\mathbf{1.12990}$ & $0.082983$ & $-0.01301$ \\
+$10$ & $1.14291$ \cite{Uyar26,LW00,Schimmer22} & $\mathbf{1.13038}$ & $0.075326$ & $-0.01253$ \\
+$11$ & $1.14291$ \cite{Uyar26,LW00,Schimmer22} & $\mathbf{1.13079}$ & $0.068827$ & $-0.01212$ \\
+$12$ & $1.14291$ \cite{Uyar26,LW00,Schimmer22} & $\mathbf{1.13114}$ & $0.063227$ & $-0.01177$ \\
+$13$ & $1.14291$ \cite{Uyar26,LW00,Schimmer22} & $\mathbf{1.13145}$ & $0.058305$ & $-0.01146$ \\
+$14$ & $1.14291$ \cite{Uyar26,LW00,Schimmer22} & $\mathbf{1.13173}$ & $0.053969$ & $-0.01118$ \\
+$15$ & $1.14291$ \cite{Uyar26,LW00,Schimmer22} & $\mathbf{1.13197}$ & $0.050138$ & $-0.01094$ \\
+$16$ & $1.14291$ \cite{Uyar26,LW00,Schimmer22} & $\mathbf{1.13218}$ & $0.046743$ & $-0.01073$ \\
+$17$ & $1.14291$ \cite{Uyar26,LW00,Schimmer22} & $\mathbf{1.13237}$ & $0.043723$ & $-0.01054$ \\
+$18$ & $1.14291$ \cite{Uyar26,LW00,Schimmer22} & $\mathbf{1.13254}$ & $0.041027$ & $-0.01037$ \\
+$19$ & $1.14291$ \cite{Uyar26,LW00,Schimmer22} & $\mathbf{1.13269}$ & $0.038613$ & $-0.01022$ \\
+$20$ & $1.14291$ \cite{Uyar26,LW00,Schimmer22} & $\mathbf{1.13283}$ & $0.036478$ & $-0.01008$ \\
+all $d \ge 21$ & $1.14291$ \cite{Uyar26,LW00,Schimmer22} & $\mathbf{r_N R_X e^{-1/(72d)} < 1.135121}$ & $1/(4d)$ & $\le -0.00778$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -584,7 +585,7 @@ To certify $T \ge K_2^{(1)}\int_{\R^2}\rho^2$, it suffices to prove $\mathcal{R}
 \[
   K_2^{(1)} \le 5.85044854, \qquad R_{1,2}^{(1)} \ge 1.07396642.
 \]
-In \eqref{eq:R2_nogap} at $d = 2$, choose the Gamma law of shape $a_0 = 56$, $d_0 = 2/5$, $B = 736/10000$, and the certified no-gap cubic constant $c_2 = 6801/2000$ from Lemma~\ref{lem:cubic}(b). Both $C_1, C_2 > 0$, so the right-hand side of \eqref{eq:R2_nogap} is strictly increasing in $u \in [0,1]$. At $u = 3/50 = 0.06$, \texttt{proof/combine\_all.py} certifies in Arb arithmetic that $\mathcal{R}_2 \le 1.07391 < 1.07396642 \le R_{1,2}^{(1)}$ (and $\mathcal{R}_2(0) \le 1.04501$), proving Theorem~\ref{thm:2d}(b).
+In \eqref{eq:R2_nogap} at $d = 2$, choose the Gamma law of shape $a_0 = 56$, $d_0 = 2/5$, $B = 736/10000$, and the certified no-gap cubic constant $c_2 = 6801/2000$ from Lemma~\ref{lem:cubic}(b). Both $C_1, C_2 > 0$, so the right-hand side of \eqref{eq:R2_nogap} is strictly increasing in $u \in [0,1]$. At $u = 3/50 = 0.06$, \texttt{proof/combine\_all.py} certifies in Arb arithmetic that $\mathcal{R}_2 \le 1.07391 < 1.07396642 \le R_{1,2}^{(1)}$ (and $\mathcal{R}_2(0) \le 1.04501$), proving Theorem~\ref{thm:2d}(b) and extending the $u \le 0.001$ range implied by \cite[Theorem 1 and Eq.~(4)]{SS23} by a factor of $60$.
 
 \subsection{Maximal-gradient endpoint $u = 1$ for every $d \ge 1$ and $N \ge 1$}
 
@@ -682,11 +683,13 @@ Running \texttt{python3 -I -B verify.py} executes all checks with assertions ena
 \end{itemize}
 Independent numerical and Monte Carlo cross-checks (\texttt{scripts/crosscheck.py}) and adversarial negative tests confirming that corrupted certificates are rejected (\texttt{scripts/negative\_tests.py}) accompany the repository.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{10}
 \bibitem{LT75} E. H. Lieb and W. Thirring. \emph{Bound for the kinetic energy of fermions which proves the stability of matter}. Phys. Rev. Lett. 35 (1975), 687--689.
 \bibitem{LT76} E. H. Lieb and W. Thirring. \emph{Inequalities for the moments of the eigenvalues of the Schr\"odinger Hamiltonian and their relation to Sobolev inequalities}. Studies in Mathematical Physics (1976), 269--303.
+\bibitem{LW00} A. Laptev and T. Weidl. \emph{Sharp Lieb--Thirring inequalities in high dimensions}. Acta Math. 184 (2000), 87--111. \href{https://doi.org/10.1007/BF02392782}{doi:10.1007/BF02392782}.
 \bibitem{Frank20} R. L. Frank. \emph{The Lieb--Thirring inequalities: recent results and open problems}. \href{https://arxiv.org/abs/2007.09326}{arXiv:2007.09326} (2020).
-\bibitem{SS23} R. Seiringer and J. P. Solovej. \emph{The Lieb--Thirring inequality for the sum of eigenvalues: a new approach}. \href{https://arxiv.org/abs/2303.04504v2}{arXiv:2303.04504v2} (2023).
+\bibitem{Schimmer22} L. Schimmer. \emph{The state of the Lieb--Thirring conjecture}. \href{https://arxiv.org/abs/2203.06051}{arXiv:2203.06051} (2022).
+\bibitem{SS23} R. Seiringer and J. P. Solovej. \emph{A simple approach to Lieb--Thirring type inequalities}. \href{https://arxiv.org/abs/2303.04504v2}{arXiv:2303.04504v2} (2023).
 \bibitem{RS26} L. Read and M. R. Schulz. \emph{The sharp one-dimensional Lieb--Thirring inequality for the sum of eigenvalues}. \href{https://arxiv.org/abs/2609.10478v2}{arXiv:2609.10478v2} (2026).
 \bibitem{Uyar26} A. Uyar. \emph{An upper bound below 1.13 for the three-dimensional Lieb--Thirring ratio}. \href{https://doi.org/10.5281/zenodo.25121253}{doi:10.5281/zenodo.25121253} (12 December 2026).
 \bibitem{UyarReport} A. Uyar. \emph{Track 173, Round 3. The three-dimensional sum of negative eigenvalues}. \href{https://github.com/aliuyar1234/verified-math-bounds/blob/ce9e5c531d333fe71c389e4bd579f4eb7bfc1df5/173-lieb-thirring-3d-constant/R3_REPORT.md}{Detailed report} (2026).

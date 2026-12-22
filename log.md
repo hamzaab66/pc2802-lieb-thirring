@@ -12,9 +12,9 @@ Repository directory: `pc2802-lieb-thirring/`
 - Checked existing GitHub issues on `OpenRSI-Foundation/physics-commons`:
   - `PC-2802` had `0` prior issues and `0` prior accepted solutions.
   - Related 3D problem `PC-579` had an accepted solution (`#804`, Jinbo Zhang, 14 Dec 2026) proving $R_{1,3} \le 1.123895$, building on Ali Uyar (`doi:10.5281/zenodo.25121253`, $R_{1,3} < 1.1299712$ and $R_{1,2}^{\mathrm{op}} \le 1.14291$) and Read & Schulz (`arXiv:2609.10478v2`, $K_1 = \pi^2/4$ and $R_{1,d} \le 2/\sqrt{3} \approx 1.1547005$ for all $d \ge 2$).
-- Identified three major open targets within `PC-2802`:
-  1. **Every higher dimension $d \ge 4$:** ZERO bounds strictly below Read–Schulz's $2/\sqrt{3} \approx 1.1547005$ existed.
-  2. **Dimension $d = 2$:** Global operator-valued bound stood at $1.14291$ (Uyar), and the exact conjectured Townes constant $K_2^{(1)}$ had not been proved on any positive-measure gradient-ratio regime $u = W/T$ for arbitrary fermion number $N \ge 1$.
+- Identified three major open targets within `PC-2802` *(see Phase 5 below for the corrected literature baselines after review)*:
+  1. **Every higher dimension $d \ge 4$:** Initially surveyed against Read–Schulz's $2/\sqrt{3} \approx 1.1547005$ *(corrected in Phase 5 to the concurrent lifted baseline $1.14291$ from Uyar's Eq. (14) via Laptev–Weidl / Schimmer dimension lifting)*.
+  2. **Dimension $d = 2$:** Global operator-valued bound stood at $1.14291$ (Uyar), and aimed to prove the exact conjectured Townes constant $K_2^{(1)}$ on a macroscopic low-$u$ regime *(Phase 5 acknowledges Seiringer–Solovej 2023 already implied $u \le 0.001$; our Theorem 1.1(b) extends this $60\times$ to $u \le 0.06$)*.
   3. **Dimension $d = 3$:** Could Zhang's `1.123895` be strictly improved by tightening the noncommutative cubic SOS certificate, scale-distribution (`groups`) step function, and 1D Matrix Nash minorant?
 
 ---
@@ -81,5 +81,15 @@ Repository directory: `pc2802-lieb-thirring/`
   - 2D global operator-valued: $R_{1,2}^{\mathrm{op}} \le 1.13797246521 \le 1137973/1000000 = 1.137973$.
   - 2D exact conjecture on $[0, 3/50]$: $\mathcal{R}_2(0) \le 1.0450064$, $\mathcal{R}_2(3/50) \le 1.0739007 < 1.0739664 \le R_{1,2}^{(1)}$.
   - 3D new record: $R_{1,3} \le 1123871/1000000 = 1.123871$ at pivot $u_* = 221871/1250000 = 0.1774968$ ($R_1 = 1.123870955$, $R_2 = 1.123870977$, strictly improving `#804`'s $1.123895$).
-  - Explicit $d = 4,\dots,20$: $R_{1,4} \le 1.12601$, $R_{1,5} \le 1.12709$, …, $R_{1,10} \le 1.13038$, …, $R_{1,20} \le 1.13283$ (all strictly below both $2/\sqrt{3}$ and $r_N R_X e^{-1/(72 d)}$).
+  - Explicit $d = 4,\dots,20$: $R_{1,4} \le 1.12601$, $R_{1,5} \le 1.12709$, …, $R_{1,10} \le 1.13038$, …, $R_{1,20} \le 1.13283$ (all strictly below $1.14291$ and $r_N R_X e^{-1/(72 d)}$).
   - Universal all-$d$ closure ($d \ge 21$, hence all $d \ge 3$): $R_2(u_0/d) \le 1.1341162337 < r_N R_X e^{-1/(72\cdot 21)} = 1.1343695445$, proving $R_{1,d} \le r_N R_X e^{-1/(72 d)} \le r_N R_X (1 - 1/(73 d))$ for every $d \ge 3$.
+
+---
+
+## Phase 5: Revision Addressing Maintainer Literature Review (22 Dec 2026)
+
+Following maintainer review on Physics Commons issue `#4401` (which requested two literature-baseline clarifications with no mathematical objections to the proofs or certificates), updated `paper/article.tex`, `paper/PROOF.md`, `README.md`, `proof/combine_all.py`, and `check_output.txt`:
+1. **Higher-dimensional baseline ($d \ge 4$):** Removed the unqualified claim of "first sub-$2/\sqrt{3}$ bounds for $d \ge 4$" throughout the article, summary, README, and verifier output. Updated all comparison tables and improvement figures against the concurrent lifted bound $1.14291$, which follows from Uyar's operator-valued Eq. (14) (`doi:10.5281/zenodo.25121253`) by dimension lifting (Laptev–Weidl, *Acta Math.* 184 (2000), Theorem 3.1; Schimmer, `arXiv:2203.06051`, Theorem 8). Also noted that by the same lifting, our Theorem 1.1(a) gives $R_{1,d}^{\mathrm{op}} \le 1.137973$ for all $d \ge 2$, while our scalar bounds for $d \ge 4$ improve the lifted $1.14291$ baseline by $-0.01690$ ($d=4$) through $-0.01008$ ($d=20$) and at least $-0.00778$ for all $d \ge 21$.
+2. **Low-gradient exact 2D regime:** Explicitly acknowledged in the abstract, introduction, and summary tables that Seiringer and Solovej's Theorem 1 with Eq. (4) (`arXiv:2303.04504v2`, exact title corrected in bibliography) already implies the sharp 2D inequality $T \ge K_2^{(1)}\int \rho^2$ for $u \le 0.001$ (at $\varepsilon = 0.01$, $\mathcal{R}_2 \le 1.05 e^{0.02} \approx 1.07121 < 15/14 \approx 1.07143 \le R_{1,2}^{(1)}$ from $\psi(x) = (1 + |x|^2)^{-2}$), and framed Theorem 1.1(b) cleanly as extending this rigorous low-gradient interval by a factor of $60$ to $u \le 3/50 = 0.06$.
+3. Re-ran full `python3 -I -B verify.py`, `scripts/crosscheck.py`, `scripts/negative_tests.py`, LaTeX syntax/citation audit, privacy scan, and regenerated `check_output.txt` and `SHA256SUMS`.
+

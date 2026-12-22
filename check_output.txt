@@ -37,7 +37,7 @@ Certified universal exchange factor (all d >= 3): R_X <= 28377693/25000000 (1.13
 Theorem 2D (global operator-valued): R_{1,2}^{op} <= 1137973/1000000 (1.137973)
 Theorem 2D (exact conjecture): R_{1,2}(0) <= [1.045006394 +/- 1.95e-10], R_{1,2}(3/50) <= [1.073900677 +/- 3.30e-10] < R_{1,2}^(1) >= [1.073966426 +/- 4.57e-10] -> PROVED on [0, 3/50]!
 Theorem 3D (new record): pivot u*=221871/1250000, R1(u*)=[1.12387095465 +/- 3.39e-12], R2(u*)=[1.12387097737 +/- 1.61e-12] < 1123871/1000000 (1.123871)!
-Theorem Higher-d (explicit d = 4..20, first sub-2/sqrt(3) bounds):
+Theorem Higher-d (explicit d = 4..20, improving concurrent lifted 1.14291):
   d= 4: R_{1,d} <= 1.12601 (112601/100000)  [u*=0.144519, R1=[1.126006347 +/- 4.90e-10], R2=[1.126006341 +/- 2.54e-10]]
   d= 5: R_{1,d} <= 1.12709 (112709/100000)  [u*=0.127629, R1=[1.127080987 +/- 3.60e-10], R2=[1.127081207 +/- 4.48e-10]]
   d= 6: R_{1,d} <= 1.12798 (56399/50000)  [u*=0.113438, R1=[1.127977655 +/- 2.61e-10], R2=[1.127977833 +/- 4.59e-10]]
@@ -59,5 +59,5 @@ Theorem All-d (every d >= 21, hence all d >= 3): R_2(u_0/d) <= [1.1341162337 +/-
 
 ALL PC-2802 THEOREMS RIGOROUSLY CERTIFIED IN PYTHON-FLINT!
 ==============================================================================
-VERIFICATION COMPLETE: ALL CHECKS PASSED in 170.5s.
+VERIFICATION COMPLETE: ALL CHECKS PASSED in 180.9s.
 ==============================================================================

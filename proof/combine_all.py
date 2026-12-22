@@ -7,13 +7,14 @@ Certifies:
        and all 0 <= u = W/T <= 3/50 = 0.0600 (using Gamma(56) + cubic_nogap[2/5]
        + exact 6-Gaussian rational lower bound on R_{1,2}^{(1)} from townes.py).
   2. Dimension d = 3:
-     - New global upper bound R_{1,3} <= target_3d (< 1.12387, strictly beating
+     - New global upper bound R_{1,3} <= target_3d (1.123871, strictly beating
        1.123895 from #804) using fresh cubic_3d, groups_3d, nash, and tilt.
   3. Explicit higher dimensions d = 4, 5, ..., 20:
-     - First rigorous bounds strictly below Read-Schulz's 2/sqrt(3) ~ 1.1547005
-       and strictly below the universal exchange plateau r_N * R_X ~ 1.13512,
-       combining Grassmannian 2-plane Bound 1 with Log-Normal Q_d, (-1/9) W_d
-       retention, and certified cubic_nogap SOS certificates.
+     - Rigorous scalar bounds strictly improving the concurrent lifted bound
+       1.14291 (Uyar Eq. (14) + Laptev-Weidl / Schimmer lifting) and strictly
+       below the universal exchange plateau r_N * R_X < 1.135121, combining
+       Grassmannian 2-plane Bound 1 with Log-Normal Q_d, (-1/9) W_d retention,
+       and certified cubic_nogap SOS certificates.
   4. Universal all-d closure (all integers d >= 21, hence all d >= 3):
      - Explicit closed-form theorem proving
            R_{1,d} <= r_N * R_X * exp(-1 / (72 d)) <= r_N * R_X * (1 - 1 / (73 d))
@@ -177,7 +178,7 @@ HIGHER_D_SPECS = [
 
 def certify_higher_d_explicit(rx, r_N, cubic_nogap):
     """Certify explicit bounds for every d = 4, 5, ..., 20 in Arb."""
-    print("Theorem Higher-d (explicit d = 4..20, first sub-2/sqrt(3) bounds):")
+    print("Theorem Higher-d (explicit d = 4..20, improving concurrent lifted 1.14291):")
     certified = []
     for d, d0, B, vd2, pivot, target in HIGHER_D_SPECS:
         c2 = cubic_nogap[d0]
